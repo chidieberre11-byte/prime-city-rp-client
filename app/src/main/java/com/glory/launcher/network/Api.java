@@ -7,13 +7,12 @@ import retrofit2.http.GET;
 
 public interface Api {
 
-    @GET("/glory/api.json")
+    @GET("prime/api.json")
     Call<Links> getLinks();
 
-    @GET("/glory/servers.json")
+    @GET("prime/servers.json")
     Call<ArrayList<Server>> getServers();
 
-    @GET("/glory/news.json")
+    @GET("prime/news.json")
     Call<ArrayList<Story>> getStories();
 }
-
