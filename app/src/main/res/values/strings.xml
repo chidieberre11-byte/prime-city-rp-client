@@ -35,4 +35,5 @@
     <string name="desc_edit_nick">Edit nickname</string>
     <string name="desc_play">Play</string>
     <string name="desc_data_status">Game data status</string>
+    <string name="mustContains_">Nickname must contain _</string>
 </resources>
