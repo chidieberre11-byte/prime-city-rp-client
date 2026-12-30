@@ -1,7 +1,7 @@
 package com.glory;
 
 public class Config {
-    public static String APP_PATH = "/storage/emulated/0/GloryMobile/";
+    public static String APP_PATH = "/storage/emulated/0/PrimeCityRP/";
     public static String PATH_DOWNLOADS = APP_PATH + "downloads/";
     public static String GAME_PATH = APP_PATH;
     public static final String API_LINK = "https://glory-rp.ir/";
