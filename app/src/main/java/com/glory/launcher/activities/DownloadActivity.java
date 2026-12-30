@@ -570,12 +570,12 @@ public class DownloadActivity extends AppCompatActivity {
             intent = new Intent(this, getClass());
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             pendingIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            builder.setContentTitle("PRIME CITY RP").setSmallIcon(R.mipmap.ic_launcher).setVibrate(new long[]{0}).setContentText(str).setAutoCancel(true).setContentIntent(pendingIntent).setTicker("RUSSIAN STATE").setOnlyAlertOnce(true).setOngoing(true);
+            builder.setContentTitle("PRIME CITY RP").setSmallIcon(R.mipmap.ic_launcher).setVibrate(new long[]{0}).setContentText(str).setAutoCancel(true).setContentIntent(pendingIntent).setTicker("PRIME CITY RP").setOnlyAlertOnce(true).setOngoing(true);
         } else {
             intent = new Intent(this, getClass());
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             pendingIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT);
-            builder.setContentTitle("PRIME CITY RP").setSmallIcon(R.mipmap.ic_launcher).setVibrate(new long[]{0}).setContentText(str).setAutoCancel(true).setContentIntent(pendingIntent).setTicker("RUSSIAN STATE").setOnlyAlertOnce(true).setOngoing(true).setPriority(1);
+            builder.setContentTitle("PRIME CITY RP").setSmallIcon(R.mipmap.ic_launcher).setVibrate(new long[]{0}).setContentText(str).setAutoCancel(true).setContentIntent(pendingIntent).setTicker("PRIME CITY RP").setOnlyAlertOnce(true).setOngoing(true).setPriority(1);
         }
         notifManager.notify(PointerIconCompat.TYPE_HAND, builder.build());
     }
