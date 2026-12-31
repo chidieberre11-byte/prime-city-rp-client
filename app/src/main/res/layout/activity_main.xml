@@ -77,7 +77,7 @@
             android:textSize="14sp" />
     </LinearLayout>
 
-    <!-- TOP BAR: Status Card (Centered Horizontally Between Nickname and Menu) -->
+    <!-- TOP BAR: Status Card -->
     <LinearLayout
         android:id="@+id/card_game_data"
         android:layout_width="wrap_content"
@@ -118,7 +118,6 @@
             android:textSize="13sp" />
     </LinearLayout>
 
-    <!-- MISSING STATE BUTTON: Directly Below Top Bar Centered Under Status Card -->
     <Button
         android:id="@+id/btn_download_data"
         android:layout_width="wrap_content"
@@ -136,7 +135,7 @@
         app:layout_constraintStart_toStartOf="@+id/card_game_data"
         app:layout_constraintTop_toBottomOf="@+id/card_game_data" />
 
-    <!-- LEFT / START LINK RAIL -->
+    <!-- LEFT LINK RAIL -->
     <LinearLayout
         android:id="@+id/layout_social_rail"
         android:layout_width="wrap_content"
@@ -155,34 +154,34 @@
             android:layout_height="@dimen/social_btn_size"
             android:layout_marginBottom="12dp"
             android:background="@drawable/btn_round_social_bg"
-            android:contentDescription="@string/desc_telegram"
+            android:contentDescription="Telegram"
             android:padding="10dp"
             android:scaleType="fitCenter"
             android:src="@drawable/telegram" />
 
-        <!-- Soroush (using instagram.png icon) -->
+        <!-- 【entity-Instagram¦canonical_name=Instagram】 -->
         <ImageButton
             android:id="@+id/btn_social_soroush"
             android:layout_width="@dimen/social_btn_size"
             android:layout_height="@dimen/social_btn_size"
             android:layout_marginBottom="12dp"
             android:background="@drawable/btn_round_social_bg"
-            android:contentDescription="@string/desc_soroush"
+            android:contentDescription="【entity-Instagram¦canonical_name=Instagram】"
             android:padding="11dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/instagram" />
+            android:src="@drawable/【entity-instagram¦canonical_name=Instagram】" />
 
-        <!-- Aparat -->
+        <!-- 【entity-Discord¦canonical_name=Discord】 -->
         <ImageButton
             android:id="@+id/btn_social_aparat"
             android:layout_width="@dimen/social_btn_size"
             android:layout_height="@dimen/social_btn_size"
             android:layout_marginBottom="12dp"
             android:background="@drawable/btn_round_social_bg"
-            android:contentDescription="@string/desc_aparat"
+            android:contentDescription="【entity-Discord¦canonical_name=Discord】"
             android:padding="10dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/icon_aparat" />
+            android:src="@drawable/discord_logo" />
 
         <!-- Website -->
         <ImageButton
@@ -190,13 +189,13 @@
             android:layout_width="@dimen/social_btn_size"
             android:layout_height="@dimen/social_btn_size"
             android:background="@drawable/btn_round_social_bg"
-            android:contentDescription="@string/desc_website"
+            android:contentDescription="Website"
             android:padding="11dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_icon_web_1" />
     </LinearLayout>
 
-    <!-- BOTTOM: Primary Play Button -->
+    <!-- BOTTOM: Play Button -->
     <LinearLayout
         android:id="@+id/btn_play"
         android:layout_width="260dp"
@@ -227,7 +226,6 @@
             android:textSize="17sp" />
     </LinearLayout>
 
-    <!-- Optional compatibility container (kept hidden) -->
     <FrameLayout
         android:id="@+id/fragment_place"
         android:layout_width="match_parent"
