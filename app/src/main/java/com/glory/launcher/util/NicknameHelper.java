@@ -27,9 +27,6 @@ import java.io.IOException;
 
 import es.dmoral.toasty.Toasty;
 
-/**
- * Helper class for player nickname management (validation, saving to SharedPreferences and settings.ini, and dialog editing).
- */
 public class NicknameHelper {
 
     public interface OnNicknameSavedListener {
@@ -46,21 +43,11 @@ public class NicknameHelper {
         }
     }
 
-    /**
-     * Get currently saved nickname.
-     */
     public static String getNickname(Context context) {
         if (context == null) return "";
         return Preferences.getString(context, Preferences.NICKNAME, "");
     }
 
-    /**
-     * Validate nickname according to SA-MP standard rules:
-     * - Must not be empty
-     * - Must contain an underscore '_'
-     * - Must have at least 4 characters
-     * - Must have at most 20 characters
-     */
     public static ValidationResult validateNickname(Context context, String nickname) {
         if (context == null) {
             return new ValidationResult(false, "Invalid context");
@@ -81,23 +68,18 @@ public class NicknameHelper {
         }
 
         if (trimmed.length() > 24) {
-            return new ValidationResult(false, "طول نام کاربری نباید بیشتر از ۲۴ نویسه باشد");
+            return new ValidationResult(false, "Nickname must not be more than 24 characters");
         }
 
         return new ValidationResult(true, null);
     }
 
-    /**
-     * Save nickname to SharedPreferences and settings.ini.
-     */
     public static boolean saveNickname(Context context, String rawNickname) {
         if (context == null || rawNickname == null) return false;
         String nickname = rawNickname.trim();
 
-        // 1. Save to SharedPreferences
         Preferences.putString(context, Preferences.NICKNAME, nickname);
 
-        // 2. Save to SAMP/settings.ini
         try {
             File settingsFile = new File(Config.GAME_PATH + "SAMP/settings.ini");
             if (settingsFile.exists()) {
@@ -106,7 +88,6 @@ public class NicknameHelper {
                 wini.store();
                 Utils.writeLog(context, 'i', "Nickname saved to settings.ini: " + nickname);
             } else {
-                // If directory exists, create file
                 File sampDir = settingsFile.getParentFile();
                 if (sampDir != null && sampDir.exists()) {
                     settingsFile.createNewFile();
@@ -124,9 +105,6 @@ public class NicknameHelper {
         }
     }
 
-    /**
-     * Show a clean dialog for editing the nickname.
-     */
     public static void showEditNicknameDialog(Activity activity, OnNicknameSavedListener listener) {
         if (activity == null || activity.isFinishing()) return;
 
@@ -140,14 +118,14 @@ public class NicknameHelper {
         layout.setBackgroundResource(R.drawable.card_translucent_bg);
 
         TextView title = new TextView(activity);
-        title.setText("تغییر نام کاربری");
+        title.setText("Change Nickname");
         title.setTextSize(18);
         title.setTextColor(Color.WHITE);
         title.setGravity(Gravity.CENTER);
         layout.addView(title);
 
         TextView subtitle = new TextView(activity);
-        subtitle.setText("نام خود را با فرمت Name_Family وارد کنید");
+        subtitle.setText("Enter your name in Name_Family format");
         subtitle.setTextSize(13);
         subtitle.setTextColor(Color.parseColor("#B3B0C8"));
         subtitle.setGravity(Gravity.CENTER);
@@ -156,7 +134,7 @@ public class NicknameHelper {
 
         EditText input = new EditText(activity);
         input.setText(getNickname(activity));
-        input.setHint("مثال: Ali_Reza");
+        input.setHint("Example: John_Smith");
         input.setHintTextColor(Color.parseColor("#7A7395"));
         input.setTextColor(Color.WHITE);
         input.setTextSize(15);
@@ -172,14 +150,14 @@ public class NicknameHelper {
         btnLayout.setPadding(0, 32, 0, 0);
 
         Button btnCancel = new Button(activity);
-        btnCancel.setText("انصراف");
+        btnCancel.setText("Cancel");
         btnCancel.setTextColor(Color.parseColor("#B3B0C8"));
         btnCancel.setBackgroundColor(Color.TRANSPARENT);
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         btnLayout.addView(btnCancel);
 
         Button btnSave = new Button(activity);
-        btnSave.setText("ذخیره");
+        btnSave.setText("Save");
         btnSave.setTextColor(Color.parseColor("#14091f"));
         btnSave.setBackgroundResource(R.drawable.btn_amber_selector);
         LinearLayout.LayoutParams saveParams = new LinearLayout.LayoutParams(
@@ -198,7 +176,7 @@ public class NicknameHelper {
             }
 
             saveNickname(activity, newNick);
-            Toasty.success(activity, "نام کاربری با موفقیت ذخیره شد", Toast.LENGTH_SHORT).show();
+            Toasty.success(activity, "Nickname saved successfully", Toast.LENGTH_SHORT).show();
             dialog.dismiss();
 
             if (listener != null) {
