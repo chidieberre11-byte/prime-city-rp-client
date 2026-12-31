@@ -18,7 +18,7 @@ import com.glory.launcher.util.GameLaunchHelper;
 
 public class ChooseServerActivity extends AppCompatActivity {
 
-    private ImageView playCrimeBtn; // Left: Forum
+    private ImageView playCrimeBtn; // Left: Join 【entity-Discord¦canonical_name=Discord】
     private ImageView playGoldBtn;  // Middle: Play Game
     private ImageView playRublBtn;  // Right: Website
     private ConstraintLayout backBtn;
@@ -86,17 +86,17 @@ public class ChooseServerActivity extends AppCompatActivity {
     }
 
     private void setupClickListeners() {
-        // Left Card: Forum ("ورود به انجمن")
+        // Left Card: Join 【entity-Discord¦canonical_name=Discord】
         playCrimeBtn.setOnClickListener(v -> {
             try {
-                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(Links.FORUM));
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/UXfdpv5dE"));
                 startActivity(intent);
             } catch (Exception e) {
-                Toast.makeText(ChooseServerActivity.this, "امکان باز کردن انجمن وجود ندارد", Toast.LENGTH_SHORT).show();
+                Toast.makeText(ChooseServerActivity.this, "Cannot open 【entity-Discord¦canonical_name=Discord】", Toast.LENGTH_SHORT).show();
             }
         });
 
-        // Middle Card: Play Game ("ورود به بازی") - uses shared GameLaunchHelper
+        // Middle Card: Play Game
         playGoldBtn.setOnClickListener(v -> {
             if (com.glory.launcher.Preferences.getBoolean(this, com.glory.launcher.Preferences.VOICECHAT, true)
                     && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
@@ -107,17 +107,17 @@ public class ChooseServerActivity extends AppCompatActivity {
             GameLaunchHelper.executePlayFlow(this, 1, null);
         });
 
-        // Right Card: Website ("ورود به سایت")
+        // Right Card: Website
         playRublBtn.setOnClickListener(v -> {
             try {
                 Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(Links.SITE));
                 startActivity(intent);
             } catch (Exception e) {
-                Toast.makeText(ChooseServerActivity.this, "امکان باز کردن وب‌سایت وجود ندارد", Toast.LENGTH_SHORT).show();
+                Toast.makeText(ChooseServerActivity.this, "Cannot open website", Toast.LENGTH_SHORT).show();
             }
         });
 
-        // Bottom Button: Back to Main Menu ("بازگشت به منوی اصلی")
+        // Bottom Button: Back to Main Menu
         backBtn.setOnClickListener(v -> {
             Intent intent = new Intent(ChooseServerActivity.this, MainActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -138,7 +138,6 @@ public class ChooseServerActivity extends AppCompatActivity {
     public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);
         if (code == 904 && !isFinishing()) {
-            // Voice playback remains available if recording permission was denied.
             GameLaunchHelper.executePlayFlow(this, 1, null);
         }
     }
