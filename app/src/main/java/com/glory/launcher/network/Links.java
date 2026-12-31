@@ -17,7 +17,7 @@ public class Links {
     public static final String SITE = "https://primecity.chidieberre11.workers.dev";
     public static final String WEBSITE = SITE;
     public static final String FORUM = "https://primecity.chidieberre11.workers.dev";
-    public static final String SERVER_IP = "SERVER_IP = "127.0.0.1";
+    public static final String SERVER_IP = "127.0.0.1";
     public static final int SERVER_PORT = 7777;
 
     @SerializedName("URL_CLIENT")
