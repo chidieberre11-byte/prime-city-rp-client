@@ -15,10 +15,10 @@ extern UI* pUI;
 extern RsGlobalType* RsGlobal;
 extern CSettings* pSettings;
 
-bool GloryHud::m_bKeysStatus = false;
-ImVec4 GloryHud::m_keysWindowRect = ImVec4(0, 0, 0, 0);
+bool PrimeHud::m_bKeysStatus = false;
+ImVec4 PrimeHud::m_keysWindowRect = ImVec4(0, 0, 0, 0);
 
-void GloryHud::RenderButtons()
+void PrimeHud::RenderButtons()
 {
     if (!pNetGame) return;
     if (pUI && pUI->dialog() && pUI->dialog()->visible()) return;
@@ -54,13 +54,11 @@ void GloryHud::RenderButtons()
         ImGuiWindowFlags_AlwaysAutoResize);
     ImGui::SetWindowFontScale(0.85f);
 
-    // 1. Toggle button << / >>
     if (ImGui::Button(m_bKeysStatus ? "<<" : ">>", vecButSize))
     {
         m_bKeysStatus = !m_bKeysStatus;
     }
 
-    // 2. Alt button
     ImGui::SameLine();
     if (ImGui::Button("Alt", vecButSize))
     {
@@ -80,7 +78,6 @@ void GloryHud::RenderButtons()
         }
     }
 
-    // 3. Situational G button
     CVehiclePool* pVehiclePool = pNetGame->GetVehiclePool();
     if (pVehiclePool)
     {
@@ -111,7 +108,6 @@ void GloryHud::RenderButtons()
         }
     }
 
-    // 4. Situational Ctrl button
     CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
     if (pPlayerPool && pPlayerPool->GetLocalPlayer())
     {
@@ -132,7 +128,6 @@ void GloryHud::RenderButtons()
         }
     }
 
-    // 5. Expandable buttons Y, N, H, T
     if (m_bKeysStatus)
     {
         ImGui::SameLine();
@@ -167,7 +162,7 @@ void GloryHud::RenderButtons()
     ImGui::PopStyleVar(4);
 }
 
-void GloryHud::RenderFps(Label* label)
+void PrimeHud::RenderFps(Label* label)
 {
     if (!label) return;
     if (!pSettings || !pSettings->Get().iFPSCounter) {
@@ -193,7 +188,7 @@ void GloryHud::RenderFps(Label* label)
     label->setPosition(ImVec2(x, y));
 }
 
-void GloryHud::UpdateRadarWidget()
+void PrimeHud::UpdateRadarWidget()
 {
     if (!CTouchInterface::m_pWidgets) return;
     auto radar = CTouchInterface::m_pWidgets[WIDGET_RADAR];
@@ -206,10 +201,10 @@ void GloryHud::UpdateRadarWidget()
         ? (448.0f * (float)RsGlobal->maximumWidth / (float)RsGlobal->maximumHeight)
         : 800.0f;
 
-    float centerX = virtWidth - GloryHudLayout::RADAR_OFFSET_RIGHT;
-    float centerY = GloryHudLayout::RADAR_Y;
-    float radiusX = GloryHudLayout::RADAR_RADIUS;
-    float radiusY = GloryHudLayout::RADAR_RADIUS;
+    float centerX = virtWidth - PrimeHudLayout::RADAR_OFFSET_RIGHT;
+    float centerY = PrimeHudLayout::RADAR_Y;
+    float radiusX = PrimeHudLayout::RADAR_RADIUS;
+    float radiusY = PrimeHudLayout::RADAR_RADIUS;
 
     if (pSettings && pSettings->Get().fHudRadarX > 0.0f) {
         centerX = pSettings->Get().fHudRadarX;
@@ -232,7 +227,7 @@ void GloryHud::UpdateRadarWidget()
     }
 }
 
-bool GloryHud::IsRadarTouch(float posX, float posY)
+bool PrimeHud::IsRadarTouch(float posX, float posY)
 {
     if (!CTouchInterface::m_pWidgets) return false;
     auto radar = CTouchInterface::m_pWidgets[WIDGET_RADAR];
