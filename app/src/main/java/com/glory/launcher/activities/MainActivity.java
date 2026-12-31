@@ -9,8 +9,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.util.Log;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
@@ -25,12 +27,9 @@ import androidx.core.content.ContextCompat;
 
 import com.glory.Config;
 import com.glory.Utils;
-import com.glory.launcher.dialogs.DiagDialog;
-import android.os.Handler;
-import android.os.Looper;
-import android.view.MotionEvent;
 import com.glory.game.BuildConfig;
 import com.glory.game.R;
+import com.glory.launcher.dialogs.DiagDialog;
 import com.glory.launcher.network.Links;
 import com.glory.launcher.network.ManifestManager;
 import com.glory.launcher.network.model.LauncherManifest;
@@ -59,19 +58,16 @@ public class MainActivity extends AppCompatActivity {
     private ImageButton btnEditNickname;
     private View btnSettings;
 
-    // Social Rail
     private ImageButton btnSocialTelegram;
     private ImageButton btnSocialSoroush;
     private ImageButton btnSocialAparat;
     private ImageButton btnSocialWebsite;
 
-    // Data Status Card
     private View cardGameData;
     private ImageView ivStatusIcon;
     private TextView tvStatusDesc;
     private Button btnDownloadData;
 
-    // Primary Action
     private View btnPlay;
 
     private boolean doubleBackToExitPressedOnce = false;
@@ -84,11 +80,8 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-
         initViews();
         setupClickListeners();
-
-        // Request storage permission if needed
         checkStoragePermission();
     }
 
@@ -120,23 +113,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupClickListeners() {
-        // Nickname Edit
         View.OnClickListener editNickListener = v -> {
             NicknameHelper.showEditNicknameDialog(MainActivity.this, newNickname -> {
-                if (tvNickname != null) {
-                    tvNickname.setText(newNickname);
-                }
+                if (tvNickname != null) tvNickname.setText(newNickname);
             });
         };
         if (layoutNickname != null) layoutNickname.setOnClickListener(editNickListener);
         if (btnEditNickname != null) btnEditNickname.setOnClickListener(editNickListener);
 
-        // 3-second long press on status card / launcher top title opens DiagDialog
         View.OnTouchListener diagTouchListener = new View.OnTouchListener() {
             private final Handler diagHandler = new Handler(Looper.getMainLooper());
-            private final Runnable diagRunnable = () -> {
-                DiagDialog.show(MainActivity.this);
-            };
+            private final Runnable diagRunnable = () -> DiagDialog.show(MainActivity.this);
 
             @Override
             public boolean onTouch(View v, MotionEvent event) {
@@ -151,32 +138,17 @@ public class MainActivity extends AppCompatActivity {
         if (cardGameData != null) cardGameData.setOnTouchListener(diagTouchListener);
         if (tvStatusDesc != null) tvStatusDesc.setOnTouchListener(diagTouchListener);
 
-        // Settings / Menu Stub
-        if (btnSettings != null) {
-            btnSettings.setOnClickListener(v -> openSettings());
-        }
+        if (btnSettings != null) btnSettings.setOnClickListener(v -> openSettings());
 
-        // Social Links
-        if (btnSocialTelegram != null) {
-            btnSocialTelegram.setOnClickListener(v -> openUrl(Links.TELEGRAM_CHANNEL));
-        }
-        if (btnSocialSoroush != null) {
-            btnSocialSoroush.setOnClickListener(v -> openUrl(Links.SOROUSH));
-        }
-        if (btnSocialAparat != null) {
-            btnSocialAparat.setOnClickListener(v -> openUrl(Links.APARAT));
-        }
-        if (btnSocialWebsite != null) {
-            btnSocialWebsite.setOnClickListener(v -> openUrl(Links.SITE));
-        }
+        if (btnSocialTelegram != null) btnSocialTelegram.setOnClickListener(v -> openUrl(Links.TELEGRAM_CHANNEL));
+        if (btnSocialSoroush != null) btnSocialSoroush.setOnClickListener(v -> openUrl(Links.SOROUSH));
+        if (btnSocialAparat != null) btnSocialAparat.setOnClickListener(v -> openUrl(Links.APARAT));
+        if (btnSocialWebsite != null) btnSocialWebsite.setOnClickListener(v -> openUrl(Links.SITE));
 
-        // Game Data Download & Card Click
         View.OnClickListener downloadClickListener = v -> {
             startActivity(new Intent(MainActivity.this, DataDownloadActivity.class));
         };
-        if (btnDownloadData != null) {
-            btnDownloadData.setOnClickListener(downloadClickListener);
-        }
+        if (btnDownloadData != null) btnDownloadData.setOnClickListener(downloadClickListener);
         if (cardGameData != null) {
             cardGameData.setOnClickListener(v -> {
                 if (cachedStatus == GameDataStatus.MISSING || cachedStatus == GameDataStatus.INCOMPLETE) {
@@ -185,10 +157,7 @@ public class MainActivity extends AppCompatActivity {
             });
         }
 
-        // Primary Play Button (uses shared GameLaunchHelper)
-        if (btnPlay != null) {
-            btnPlay.setOnClickListener(v -> onPlayClicked());
-        }
+        if (btnPlay != null) btnPlay.setOnClickListener(v -> onPlayClicked());
     }
 
     private void refreshNickname() {
@@ -203,17 +172,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void openSettings() {
-        Intent intent = new Intent(this, SettingsActivity.class);
-        startActivity(intent);
+        startActivity(new Intent(this, SettingsActivity.class));
     }
 
     private void openUrl(String url) {
         if (url == null || url.isEmpty()) return;
         try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-            startActivity(intent);
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (Exception e) {
-            Toasty.error(this, "امکان باز کردن پیوند وجود ندارد", Toast.LENGTH_SHORT).show();
+            Toasty.error(this, "Cannot open link", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -226,9 +193,7 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onError(Exception exception, LauncherManifest fallbackManifest) {
-                if (fallbackManifest != null) {
-                    checkForceUpdate(fallbackManifest);
-                }
+                if (fallbackManifest != null) checkForceUpdate(fallbackManifest);
             }
         });
     }
@@ -274,7 +239,7 @@ public class MainActivity extends AppCompatActivity {
 
     public static boolean hasInterruptedInstall(File gameDir) {
         if (gameDir == null || !gameDir.exists()) return false;
-        File tmpDir = new File(gameDir, ".glory_tmp");
+        File tmpDir = new File(gameDir, ".prime_tmp");
         if (!tmpDir.exists() || !tmpDir.isDirectory()) return false;
         File[] files = tmpDir.listFiles();
         if (files == null || files.length == 0) return false;
@@ -291,27 +256,23 @@ public class MainActivity extends AppCompatActivity {
         String extRoot = "";
         try {
             File ext = Environment.getExternalStorageDirectory();
-            if (ext != null) {
-                extRoot = ext.getAbsolutePath();
-            }
+            if (ext != null) extRoot = ext.getAbsolutePath();
         } catch (Exception ignored) {}
 
         String[] candidatePaths = new String[] {
+            "/storage/emulated/0/PrimeCityRP/files/",
+            "/storage/emulated/0/PrimeCityRP/",
             Config.GAME_PATH,
-            "/storage/emulated/0/GloryMobile/",
-            "/storage/emulated/0/GloryMobile/files/",
-            extRoot.isEmpty() ? "" : extRoot + "/GloryMobile/",
-            extRoot.isEmpty() ? "" : extRoot + "/GloryMobile/files/",
-            "/storage/emulated/0/GTA/",
+            extRoot.isEmpty() ? "" : extRoot + "/PrimeCityRP/files/",
+            extRoot.isEmpty() ? "" : extRoot + "/PrimeCityRP/",
             "/storage/emulated/0/GTA/files/",
-            extRoot.isEmpty() ? "" : extRoot + "/Android/data/com.gloryrp.app/files/",
-            extRoot.isEmpty() ? "" : extRoot + "/Android/data/com.glory.game/files/"
+            "/storage/emulated/0/GTA/",
+            extRoot.isEmpty() ? "" : extRoot + "/Android/data/com.primecityrp.launcher/files/"
         };
 
         File selectedDir = null;
         int maxPresentCount = 0;
         boolean selectedInterrupted = false;
-
         String[] topFolders = new String[] {"anim", "data", "models", "texdb", "SAMP"};
 
         for (String p : candidatePaths) {
@@ -325,9 +286,7 @@ public class MainActivity extends AppCompatActivity {
                 File f = new File(dir, folderName);
                 if (f.exists() && f.isDirectory()) {
                     String[] list = f.list();
-                    if (list != null && list.length > 0) {
-                        count++;
-                    }
+                    if (list != null && list.length > 0) count++;
                 }
             }
 
@@ -340,32 +299,25 @@ public class MainActivity extends AppCompatActivity {
                 Config.setGamePath(p);
             }
 
-            if (count == 5) {
-                break;
-            }
+            if (count == 5) break;
         }
 
         if (selectedDir == null) {
+            Config.setGamePath("/storage/emulated/0/PrimeCityRP/files/");
             File defaultDir = new File(Config.GAME_PATH);
-            if (hasInterruptedInstall(defaultDir)) {
-                return GameDataStatus.INCOMPLETE;
-            }
+            if (hasInterruptedInstall(defaultDir)) return GameDataStatus.INCOMPLETE;
             return GameDataStatus.MISSING;
         }
 
         Utils.prepareSampDir(selectedDir.getAbsolutePath());
 
         if (maxPresentCount == 5) {
-            if (selectedInterrupted) {
-                return GameDataStatus.INCOMPLETE;
-            }
+            if (selectedInterrupted) return GameDataStatus.INCOMPLETE;
             return GameDataStatus.COMPLETE;
         } else if (maxPresentCount > 0) {
             return GameDataStatus.INCOMPLETE;
         } else {
-            if (selectedInterrupted) {
-                return GameDataStatus.INCOMPLETE;
-            }
+            if (selectedInterrupted) return GameDataStatus.INCOMPLETE;
             return GameDataStatus.MISSING;
         }
     }
@@ -383,8 +335,8 @@ public class MainActivity extends AppCompatActivity {
             case INCOMPLETE:
                 ivStatusIcon.setImageResource(R.drawable.ic_data_incomplete);
                 if (isInterrupted) {
-                    tvStatusDesc.setText("نصب ناتمام - ادامه دانلود");
-                    btnDownloadData.setText("ادامه نصب");
+                    tvStatusDesc.setText("Install not finished - continue download");
+                    btnDownloadData.setText("Continue install");
                     btnDownloadData.setVisibility(View.VISIBLE);
                 } else {
                     tvStatusDesc.setText(R.string.home_data_incomplete);
@@ -396,7 +348,7 @@ public class MainActivity extends AppCompatActivity {
             default:
                 ivStatusIcon.setImageResource(R.drawable.ic_data_missing);
                 tvStatusDesc.setText(R.string.home_data_missing);
-                btnDownloadData.setText("دانلود دیتا");
+                btnDownloadData.setText("Download data");
                 btnDownloadData.setVisibility(View.VISIBLE);
                 break;
         }
@@ -405,10 +357,10 @@ public class MainActivity extends AppCompatActivity {
     private void checkStoragePermission() {
         if (!Utils.hasStoragePermission(this)) {
             new AlertDialog.Builder(this)
-                .setTitle("دسترسی حافظه لازم است")
-                .setMessage("برای خواندن دیتای بازی، لطفاً مجوز دسترسی به فایل‌ها را به برنامه بدهید.")
+                .setTitle("Storage permission needed")
+                .setMessage("To read the game data, please give this app permission to access files.")
                 .setCancelable(true)
-                .setPositiveButton("باز کردن تنظیمات", (dialog, which) -> {
+                .setPositiveButton("Open settings", (dialog, which) -> {
                     try {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                             Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
@@ -424,7 +376,7 @@ public class MainActivity extends AppCompatActivity {
                         startActivity(intent);
                     }
                 })
-                .setNegativeButton("بعداً", (dialog, which) -> dialog.dismiss())
+                .setNegativeButton("Later", (dialog, which) -> dialog.dismiss())
                 .show();
         }
     }
@@ -435,19 +387,15 @@ public class MainActivity extends AppCompatActivity {
             super.onBackPressed();
             return;
         }
-
         this.doubleBackToExitPressedOnce = true;
-        Toasty.info(this, "برای خروج دوباره دکمه بازگشت را بزنید", Toast.LENGTH_SHORT).show();
-
+        Toasty.info(this, "Press back again to exit", Toast.LENGTH_SHORT).show();
         handler.postDelayed(() -> doubleBackToExitPressedOnce = false, 2000);
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (handler != null) {
-            handler.removeCallbacksAndMessages(null);
-        }
+        if (handler != null) handler.removeCallbacksAndMessages(null);
         dataCheckExecutor.shutdownNow();
     }
 }
