@@ -57,11 +57,11 @@ android {
     namespace 'com.glory.game'
 
     defaultConfig {
-        applicationId 'com.gloryrp.app'
+        applicationId 'com.primecityrp.launcher'
         minSdk 26
         targetSdk 34
         versionCode 118
-        versionName "GLORYRP"
+        versionName "PRIME CITY RP"
 
         multiDexEnabled true
 
