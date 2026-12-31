@@ -13,7 +13,7 @@ public class Links {
     public static final String TELEGRAM_TUTORIAL = "https://primecity.chidieberre11.workers.dev";
     public static final String TELEGRAM_SHOP = "https://t.me/GloryRolePlay";
     public static final String APARAT = "https://primecity.chidieberre11.workers.dev";
-    public static final String SOROUSH = "https://primecity.chidieberre11.workers.dev";
+    public static final String DISCORD = "https://discord.gg/UXfdpv5dE";
     public static final String SITE = "https://primecity.chidieberre11.workers.dev";
     public static final String WEBSITE = SITE;
     public static final String FORUM = "https://primecity.chidieberre11.workers.dev";
