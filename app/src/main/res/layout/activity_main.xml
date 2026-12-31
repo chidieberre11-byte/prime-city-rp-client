@@ -169,7 +169,7 @@
             android:contentDescription="【entity-Instagram¦canonical_name=Instagram】"
             android:padding="11dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/【entity-instagram¦canonical_name=Instagram】" />
+            android:src="@drawable/instagram" />
 
         <!-- 【entity-Discord¦canonical_name=Discord】 -->
         <ImageButton
