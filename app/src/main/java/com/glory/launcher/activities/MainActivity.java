@@ -142,7 +142,7 @@ public class MainActivity extends AppCompatActivity {
 
         if (btnSocialTelegram != null) btnSocialTelegram.setOnClickListener(v -> openUrl(Links.TELEGRAM_CHANNEL));
         if (btnSocialInstagram != null) btnSocialInstagram.setOnClickListener(v -> openUrl(Links.SOROUSH));
-        if (btnSocialDiscord != null) btnSocialDiscord.setOnClickListener(v -> openUrl(Links.【entity-DISCORD¦canonical_name=Discord】));
+                if (btnSocialDiscord != null) btnSocialDiscord.setOnClickListener(v -> openUrl(Links.DISCORD));
         if (btnSocialWebsite != null) btnSocialWebsite.setOnClickListener(v -> openUrl(Links.SITE));
 
         View.OnClickListener downloadClickListener = v -> {
