@@ -38,7 +38,7 @@ list(APPEND SOURCES
         ${CMAKE_CURRENT_LIST_DIR}/diag.cpp
         "game/CSkyBox.cpp"
         ${CMAKE_CURRENT_LIST_DIR}/game/ClassicHud.cpp
-        ${CMAKE_CURRENT_LIST_DIR}/gui/GloryHud.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/gui/PrimeHud.cpp
         ${CMAKE_CURRENT_LIST_DIR}/game/TextRasterizer/TextRasterizer.cpp
         ${CMAKE_CURRENT_LIST_DIR}/game/TextRasterizer/ColouredText.cpp
 )
