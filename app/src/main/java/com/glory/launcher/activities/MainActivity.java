@@ -59,7 +59,7 @@ public class MainActivity extends AppCompatActivity {
     private View btnSettings;
 
     private ImageButton btnSocialTelegram;
-    private ImageButton btnSocialSoroush;
+    private ImageButton btnSocialDiscord;
     private ImageButton btnSocialAparat;
     private ImageButton btnSocialWebsite;
 
@@ -100,7 +100,7 @@ public class MainActivity extends AppCompatActivity {
         btnSettings = findViewById(R.id.btn_settings);
 
         btnSocialTelegram = findViewById(R.id.btn_social_telegram);
-        btnSocialSoroush = findViewById(R.id.btn_social_soroush);
+        btnSocialDiscord = findViewById(R.id.btn_social_soroush);
         btnSocialAparat = findViewById(R.id.btn_social_aparat);
         btnSocialWebsite = findViewById(R.id.btn_social_website);
 
@@ -141,7 +141,7 @@ public class MainActivity extends AppCompatActivity {
         if (btnSettings != null) btnSettings.setOnClickListener(v -> openSettings());
 
         if (btnSocialTelegram != null) btnSocialTelegram.setOnClickListener(v -> openUrl(Links.TELEGRAM_CHANNEL));
-        if (btnSocialSoroush != null) btnSocialSoroush.setOnClickListener(v -> openUrl(Links.SOROUSH));
+        if (btnSocialDiscord != null) btnSocialDiscord.setOnClickListener(v -> openUrl(Links.DISCORD));
         if (btnSocialAparat != null) btnSocialAparat.setOnClickListener(v -> openUrl(Links.APARAT));
         if (btnSocialWebsite != null) btnSocialWebsite.setOnClickListener(v -> openUrl(Links.SITE));
 
