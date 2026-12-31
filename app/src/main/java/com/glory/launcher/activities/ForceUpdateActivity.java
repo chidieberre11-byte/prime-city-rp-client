@@ -14,7 +14,6 @@ import com.glory.game.BuildConfig;
 import com.glory.game.R;
 import com.glory.launcher.network.ManifestManager;
 import com.glory.launcher.network.model.LauncherManifest;
-import com.glory.launcher.util.PersianUtils;
 
 public class ForceUpdateActivity extends AppCompatActivity {
 
@@ -47,11 +46,11 @@ public class ForceUpdateActivity extends AppCompatActivity {
 
         String currentVer = BuildConfig.VERSION_NAME;
         if (remoteVerName == null || remoteVerName.isEmpty()) {
-            remoteVerName = "جدید";
+            remoteVerName = "New";
         }
 
-        String pillText = "نسخه فعلی: " + PersianUtils.toPersianDigits(currentVer)
-                + "  ←  نسخه جدید: " + PersianUtils.toPersianDigits(remoteVerName);
+        String pillText = "Current version: " + currentVer
+                + "  ->  New version: " + remoteVerName;
         tvVersionPill.setText(pillText);
 
         btnDownloadApk.setOnClickListener(v -> {
@@ -61,16 +60,16 @@ public class ForceUpdateActivity extends AppCompatActivity {
                     viewIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(viewIntent);
                 } catch (Exception e) {
-                    Toast.makeText(this, "امکان باز کردن لینک دانلود وجود ندارد", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Cannot open download link", Toast.LENGTH_SHORT).show();
                 }
             } else {
-                Toast.makeText(this, "لینک دانلود مشخص نشده است", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Download link is not set", Toast.LENGTH_SHORT).show();
             }
         });
     }
 
     @Override
     public void onBackPressed() {
-        // Enforce non-dismissable: do not call super
+        // Force update: back button is disabled
     }
 }
