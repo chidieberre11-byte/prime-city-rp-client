@@ -28,15 +28,9 @@
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
 
     <uses-feature android:glEsVersion="0x00020000" android:required="true"/>
-    <uses-feature
-        android:name="android.hardware.touchscreen"
-        android:required="false" />
-    <uses-feature
-        android:name="android.hardware.bluetooth"
-        android:required="false" />
-    <uses-feature
-        android:name="android.hardware.microphone"
-        android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <supports-screens
         android:anyDensity="true"
@@ -116,7 +110,7 @@
             android:resizeableActivity="false" />
 
         <activity
-            android:name="com.glory.launcher.activities.SplashActivity"
+            android:name="com.glory.launcher.activities.IntroActivity"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar.FullScreen"
             android:exported="true"
             android:screenOrientation="landscape">
@@ -125,6 +119,12 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+
+        <activity
+            android:name="com.glory.launcher.activities.SplashActivity"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar.FullScreen"
+            android:exported="false"
+            android:screenOrientation="landscape" />
 
         <activity
             android:name="com.glory.launcher.activities.LoginActivity"
