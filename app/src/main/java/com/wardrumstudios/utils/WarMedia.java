@@ -39,13 +39,15 @@ public class WarMedia extends WarGamepad
 
                 // 3. Fallback checks
                 String[] candidates = new String[] {
-                    "/storage/emulated/0/GloryMobile/files/",
-                    "/storage/emulated/0/GloryMobile/",
+                    "/storage/emulated/0/PrimeCityRP/files/",
+                    "/storage/emulated/0/PrimeCityRP/",
                     "/storage/emulated/0/GTA/files/",
                     "/storage/emulated/0/GTA/",
+                    this.baseDirectoryRoot + "/PrimeCityRP/files/",
+                    this.baseDirectoryRoot + "/PrimeCityRP/",
                     this.baseDirectoryRoot + "/GTA/files/",
                     this.baseDirectoryRoot + "/GTA/",
-                    this.baseDirectoryRoot + "/Android/data/com.gloryrp.app/files/", this.baseDirectoryRoot + "/Android/data/com.glory.game/files/"
+                    this.baseDirectoryRoot + "/Android/data/com.primecityrp.launcher/files/"
                 };
                 for (String c : candidates) {
                     File cDir = new File(c);
@@ -56,8 +58,8 @@ public class WarMedia extends WarGamepad
                     }
                 }
 
-                File gtaDir = new File(Environment.getExternalStorageDirectory(), "GTA");
-                return gtaDir.getAbsolutePath() + "/";
+                File primeDir = new File(Environment.getExternalStorageDirectory(), "PrimeCityRP/files");
+                return primeDir.getAbsolutePath() + "/";
             } catch (Exception e)
             {
             }
@@ -131,15 +133,14 @@ public class WarMedia extends WarGamepad
         return 7;
     }
 
-    public boolean IsPhone() // TODO: implement this
+    public boolean IsPhone()
     {
         System.out.println("**** IsPhone");
         return true;
     }
 
-    public int GetDeviceType() // TODO: implement this
+    public int GetDeviceType()
     {
-
         int i = 0;
         System.out.println("Build info version device  " + Build.DEVICE);
         System.out.println("Build MANUFACTURER  " + Build.MANUFACTURER);
@@ -160,15 +161,14 @@ public class WarMedia extends WarGamepad
         return i + i2 + numberOfProcessors + i3;
     }
 
-    public int GetDeviceInfo(int i) // TODO: implement this
-    {
+    public int GetDeviceInfo(int i) {
         System.out.println("**** GetDeviceInfo");
         switch (i) {
             case 0:
-                return 1; // num of cpu
+                return 1;
             case 1:
                 System.out.println("Return for touchsreen 1");
-                return 1; // touch screen
+                return 1;
             default:
                 return -1;
         }
@@ -197,11 +197,11 @@ public class WarMedia extends WarGamepad
         System.out.println("**** FileGetArchiveName " + i);
         switch (i) {
             case 0:
-                return ""; // apkFileName
+                return "";
             case 1:
-                return ""; // expansionFileName
+                return "";
             case 2:
-                return ""; // this.patchFileName;
+                return "";
             default:
                 return "";
         }
@@ -367,4 +367,3 @@ public class WarMedia extends WarGamepad
         System.out.println("**** PlayMovieInWindow ");
     }
 }
-
