@@ -2,7 +2,6 @@ package com.glory.launcher.activities;
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -10,7 +9,6 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
-import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
@@ -56,7 +54,7 @@ public class MainActivity extends AppCompatActivity {
     private Button btnDownloadData;
     private View btnPlay;
     private View btnCoinShop;
-    private TextView tvServerStatus;
+    private ImageView ivServerStatus;
     private boolean doubleBackToExitPressedOnce = false;
     private final Handler handler = new Handler();
     private final ExecutorService dataCheckExecutor = Executors.newSingleThreadExecutor();
@@ -85,7 +83,7 @@ public class MainActivity extends AppCompatActivity {
         btnDownloadData = findViewById(R.id.btn_download_data);
         btnPlay = findViewById(R.id.btn_play);
         btnCoinShop = findViewById(R.id.btn_coin_shop);
-        tvServerStatus = findViewById(R.id.tv_server_status);
+        ivServerStatus = findViewById(R.id.iv_server_status);
     }
     private void setupClickListeners() {
         View.OnClickListener editNickListener = v -> NicknameHelper.showEditNicknameDialog(MainActivity.this, n -> { if (tvNickname != null) tvNickname.setText(n); });
@@ -117,9 +115,8 @@ public class MainActivity extends AppCompatActivity {
             Toasty.info(this, "Coin Shop Coming Soon", Toast.LENGTH_LONG).show());
     }
     private void checkServerStatus() {
-        if (tvServerStatus == null) return;
-        tvServerStatus.setText("● CHECKING...");
-        tvServerStatus.setTextColor(Color.parseColor("#FFD700"));
+        if (ivServerStatus == null) return;
+        ivServerStatus.setImageResource(R.drawable.server_offline);
         new Thread(() -> {
             boolean online = false;
             DatagramSocket socket = null;
@@ -148,14 +145,8 @@ public class MainActivity extends AppCompatActivity {
             }
             boolean finalOnline = online;
             runOnUiThread(() -> {
-                if (tvServerStatus == null) return;
-                if (finalOnline) {
-                    tvServerStatus.setText("● SERVER ONLINE");
-                    tvServerStatus.setTextColor(Color.parseColor("#00FF66"));
-                } else {
-                    tvServerStatus.setText("● SERVER OFFLINE");
-                    tvServerStatus.setTextColor(Color.parseColor("#FF3333"));
-                }
+                if (ivServerStatus == null) return;
+                ivServerStatus.setImageResource(finalOnline ? R.drawable.server_online : R.drawable.server_offline);
             });
         }).start();
     }
