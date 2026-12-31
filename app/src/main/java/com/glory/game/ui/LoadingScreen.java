@@ -30,7 +30,6 @@ public class LoadingScreen {
     public LoadingScreen(Activity activity) {
         this.activity = activity;
         this.handler = new Handler(Looper.getMainLooper());
-
         initLoadingScreen();
     }
 
@@ -43,7 +42,7 @@ public class LoadingScreen {
                 gameStatusText = mainLayout.findViewById(R.id.game_status);
 
                 if (gameStatusText != null) {
-                    gameStatusText.setText("در حال ورود به بازی...");
+                    gameStatusText.setText("Entering the game...");
                 }
 
                 ViewGroup rootView = (ViewGroup) activity.getWindow().getDecorView().getRootView();
@@ -108,7 +107,6 @@ public class LoadingScreen {
             if (mainLayout != null && !isVisible) {
                 mainLayout.setAlpha(1f);
                 mainLayout.setVisibility(View.VISIBLE);
-
                 isVisible = true;
 
                 hideRunnable = () -> {
@@ -116,7 +114,7 @@ public class LoadingScreen {
                         hide();
                     }
                 };
-                handler.postDelayed(hideRunnable, 50000); // 30 ÑÐµÐºÑƒÐ½Ð´
+                handler.postDelayed(hideRunnable, 50000);
             }
         });
     }
@@ -124,7 +122,11 @@ public class LoadingScreen {
     public void setLoadingText(String text) {
         handler.post(() -> {
             if (gameStatusText != null) {
-                    gameStatusText.setText("در حال ورود به بازی...");
+                if (text != null && !text.isEmpty()) {
+                    gameStatusText.setText(text);
+                } else {
+                    gameStatusText.setText("Entering the game...");
+                }
             }
         });
     }
@@ -142,7 +144,6 @@ public class LoadingScreen {
             if (mainLayout != null && !isVisible) {
                 mainLayout.setAlpha(1f);
                 mainLayout.setVisibility(View.VISIBLE);
-
                 isVisible = true;
 
                 hideRunnable = () -> {
