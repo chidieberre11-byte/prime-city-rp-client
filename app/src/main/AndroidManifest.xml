@@ -105,8 +105,6 @@
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|uiMode|screenLayout|smallestScreenSize|density"
             android:resizeableActivity="false" />
 
-
-
         <activity
             android:name="com.glory.game.SAMP"
             android:screenOrientation="sensorLandscape"
@@ -117,7 +115,6 @@
             android:exported="true"
             android:resizeableActivity="false" />
 
-        <!-- SplashActivity - asosiy launch activity -->
         <activity
             android:name="com.glory.launcher.activities.SplashActivity"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar.FullScreen"
@@ -128,6 +125,22 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+
+        <activity
+            android:name="com.glory.launcher.activities.LoginActivity"
+            android:screenOrientation="sensorLandscape"
+            android:exported="false"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|uiMode|screenLayout|smallestScreenSize|density"
+            android:windowSoftInputMode="adjustPan"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar.FullScreen"/>
+
+        <activity
+            android:name="com.glory.launcher.activities.RegisterActivity"
+            android:screenOrientation="sensorLandscape"
+            android:exported="false"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|uiMode|screenLayout|smallestScreenSize|density"
+            android:windowSoftInputMode="adjustPan"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar.FullScreen"/>
 
         <activity
             android:name="com.glory.launcher.activities.MainActivity"
@@ -183,7 +196,6 @@
             android:exported="false"
             android:foregroundServiceType="dataSync"/>
 
-        <!-- GTASA asosiy o'yin activitysi -->
         <activity
             android:name="com.glory.game.GTASA"
             android:screenOrientation="landscape"
@@ -198,7 +210,6 @@
             android:windowSoftInputMode="adjustNothing">
         </activity>
 
-        <!-- Firebase xizmati -->
         <service
             android:name="com.glory.launcher.network.FirebaseMessageReceiver"
             android:exported="false">
