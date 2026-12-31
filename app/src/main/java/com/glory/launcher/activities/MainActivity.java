@@ -2,6 +2,7 @@ package com.glory.launcher.activities;
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -31,6 +32,9 @@ import com.glory.launcher.network.model.LauncherManifest;
 import com.glory.launcher.util.GameLaunchHelper;
 import com.glory.launcher.util.NicknameHelper;
 import java.io.File;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -51,6 +55,8 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvStatusDesc;
     private Button btnDownloadData;
     private View btnPlay;
+    private View btnCoinShop;
+    private TextView tvServerStatus;
     private boolean doubleBackToExitPressedOnce = false;
     private final Handler handler = new Handler();
     private final ExecutorService dataCheckExecutor = Executors.newSingleThreadExecutor();
@@ -62,7 +68,7 @@ public class MainActivity extends AppCompatActivity {
         initViews(); setupClickListeners(); checkStoragePermission();
     }
     @Override protected void onResume() {
-        super.onResume(); refreshNickname(); refreshGameDataStatusAsync(); checkManifestAndUpdate();
+        super.onResume(); refreshNickname(); refreshGameDataStatusAsync(); checkManifestAndUpdate(); checkServerStatus();
     }
     private void initViews() {
         tvNickname = findViewById(R.id.tv_nickname);
@@ -78,6 +84,8 @@ public class MainActivity extends AppCompatActivity {
         tvStatusDesc = findViewById(R.id.tv_status_desc);
         btnDownloadData = findViewById(R.id.btn_download_data);
         btnPlay = findViewById(R.id.btn_play);
+        btnCoinShop = findViewById(R.id.btn_coin_shop);
+        tvServerStatus = findViewById(R.id.tv_server_status);
     }
     private void setupClickListeners() {
         View.OnClickListener editNickListener = v -> NicknameHelper.showEditNicknameDialog(MainActivity.this, n -> { if (tvNickname != null) tvNickname.setText(n); });
@@ -105,6 +113,51 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(MainActivity.this, DataDownloadActivity.class));
         });
         if (btnPlay != null) btnPlay.setOnClickListener(v -> onPlayClicked());
+        if (btnCoinShop != null) btnCoinShop.setOnClickListener(v ->
+            Toasty.info(this, "Coin Shop Coming Soon", Toast.LENGTH_LONG).show());
+    }
+    private void checkServerStatus() {
+        if (tvServerStatus == null) return;
+        tvServerStatus.setText("● CHECKING...");
+        tvServerStatus.setTextColor(Color.parseColor("#FFD700"));
+        new Thread(() -> {
+            boolean online = false;
+            DatagramSocket socket = null;
+            try {
+                InetAddress addr = InetAddress.getByName(Links.SERVER_IP);
+                byte[] ip = addr.getAddress();
+                int port = Links.SERVER_PORT;
+                if (ip.length == 4) {
+                    byte[] packet = new byte[11];
+                    packet[0] = 'S'; packet[1] = 'A'; packet[2] = 'M'; packet[3] = 'P';
+                    packet[4] = ip[0]; packet[5] = ip[1]; packet[6] = ip[2]; packet[7] = ip[3];
+                    packet[8] = (byte) (port & 0xFF);
+                    packet[9] = (byte) ((port >> 8) & 0xFF);
+                    packet[10] = 'i';
+                    socket = new DatagramSocket();
+                    socket.setSoTimeout(2500);
+                    socket.send(new DatagramPacket(packet, packet.length, addr, port));
+                    byte[] buf = new byte[512];
+                    socket.receive(new DatagramPacket(buf, buf.length));
+                    online = true;
+                }
+            } catch (Exception e) {
+                online = false;
+            } finally {
+                if (socket != null) socket.close();
+            }
+            boolean finalOnline = online;
+            runOnUiThread(() -> {
+                if (tvServerStatus == null) return;
+                if (finalOnline) {
+                    tvServerStatus.setText("● SERVER ONLINE");
+                    tvServerStatus.setTextColor(Color.parseColor("#00FF66"));
+                } else {
+                    tvServerStatus.setText("● SERVER OFFLINE");
+                    tvServerStatus.setTextColor(Color.parseColor("#FF3333"));
+                }
+            });
+        }).start();
     }
     private void refreshNickname() {
         if (tvNickname != null) {
