@@ -28,21 +28,19 @@ public class GameLaunchHelper {
     public static void executePlayFlow(Activity activity, int serverId, OnNicknameUpdatedListener nickListener) {
         if (activity == null || activity.isFinishing()) return;
 
-        // 1. Data Gate
         MainActivity.GameDataStatus status = MainActivity.evaluateGameDataStatus(activity);
         if (status == MainActivity.GameDataStatus.MISSING) {
             new AlertDialog.Builder(activity)
-                .setTitle("دیتای بازی یافت نشد")
-                .setMessage("برای ورود به بازی ابتدا باید دیتای بازی نصب شود.")
-                .setPositiveButton("دانلود دیتای بازی", (dialog, which) -> {
+                .setTitle("Game data not found")
+                .setMessage("You must install the game data before entering the game.")
+                .setPositiveButton("Download game data", (dialog, which) -> {
                     activity.startActivity(new Intent(activity, DataDownloadActivity.class));
                 })
-                .setNegativeButton("انصراف", null)
+                .setNegativeButton("Cancel", null)
                 .show();
             return;
         }
 
-        // 2. Forced Update Gate
         LauncherManifest manifest = ManifestManager.getInstance().getManifest(activity);
         if (manifest != null && manifest.getLauncher() != null) {
             int remoteVerCode = manifest.getLauncher().getVersionCode();
@@ -63,7 +61,6 @@ public class GameLaunchHelper {
             }
         }
 
-        // 3. Nickname Validation Gate
         String nickname = NicknameHelper.getNickname(activity);
         NicknameHelper.ValidationResult val = NicknameHelper.validateNickname(activity, nickname);
         if (!val.isValid) {
@@ -76,7 +73,6 @@ public class GameLaunchHelper {
             return;
         }
 
-        // 4. Handle Server Play (writes server & nickname to settings.ini and launches)
         Utils.handleServerPlay(activity, activity, serverId);
     }
 }
