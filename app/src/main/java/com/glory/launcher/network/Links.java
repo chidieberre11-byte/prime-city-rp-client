@@ -18,8 +18,8 @@ public class Links {
     public static final String SITE = "https://primecity.chidieberre11.workers.dev";
     public static final String WEBSITE = SITE;
     public static final String FORUM = "https://primecity.chidieberre11.workers.dev";
-    public static final String SERVER_IP = "127.0.0.1";
-    public static final int SERVER_PORT = 7777;
+    public static final String SERVER_IP = "188.127.241.74";
+    public static final int SERVER_PORT = 2712;
 
     // Supabase Auth - we go put real project URL and anon key later
     public static final String SUPABASE_URL = "https://kgcshnmamggrckjidnbz.supabase.co";
