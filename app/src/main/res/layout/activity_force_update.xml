@@ -4,9 +4,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layoutDirection="rtl">
+    android:layoutDirection="ltr">
 
-    <!-- Background Image -->
     <ImageView
         android:id="@+id/iv_update_bg"
         android:layout_width="0dp"
@@ -18,7 +17,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Dark Overlay (88% #14091F) -->
     <View
         android:id="@+id/view_update_overlay"
         android:layout_width="0dp"
@@ -29,7 +27,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Centered Update Card (max 520dp) -->
     <LinearLayout
         android:id="@+id/card_force_update"
         android:layout_width="0dp"
@@ -46,7 +43,6 @@
         android:layout_marginStart="24dp"
         android:layout_marginEnd="24dp">
 
-        <!-- 64dp Red-tinted Warning / Update Icon -->
         <FrameLayout
             android:layout_width="64dp"
             android:layout_height="64dp"
@@ -59,29 +55,26 @@
                 android:src="@drawable/glory_ic_update_alert" />
         </FrameLayout>
 
-        <!-- Title -->
         <TextView
             android:id="@+id/tv_update_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:text="نسخه لانچر قدیمی است"
+            android:text="Launcher version is old"
             android:textColor="#FFFFFF"
             android:textSize="20sp"
             android:textStyle="bold" />
 
-        <!-- Subtitle -->
         <TextView
             android:id="@+id/tv_update_desc"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
-            android:text="برای ورود به بازی باید آخرین نسخه لانچر را نصب کنید."
+            android:text="You must install the latest launcher version to enter the game."
             android:textColor="#C3B5D9"
             android:textSize="14sp" />
 
-        <!-- Version Comparison Pill -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -97,19 +90,18 @@
                 android:id="@+id/tv_version_pill"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="نسخه شما: ۱.۰.۰ ← نسخه جدید: ۱.۰.۱"
+                android:text="Your version: 1.0.0 -> New version: 1.0.1"
                 android:textColor="#F5A30A"
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Download &amp; Install APK Button -->
         <Button
             android:id="@+id/btn_download_apk"
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:layout_marginTop="26dp"
-            android:text="دانلود و نصب نسخه جدید"
+            android:text="Download and install new version"
             android:textColor="#14091F"
             android:textSize="15sp"
             android:textStyle="bold"
