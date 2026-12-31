@@ -5,20 +5,20 @@
 
 class Label;
 
-namespace GloryHudLayout {
-    // Chat layout for Glory HUD #2 (top-left)
+namespace PrimeHudLayout {
+    // Chat layout for Prime City RP HUD (top-left)
     constexpr float CHAT_POS_X = 0.015f;
     constexpr float CHAT_POS_Y = 0.025f;
     constexpr float CHAT_WIDTH = 0.450f;
     constexpr float CHAT_FONT = 20.0f;
 
-    // Radar layout for Glory HUD #2 (top-right)
+    // Radar layout for Prime City RP HUD (top-right)
     constexpr float RADAR_OFFSET_RIGHT = 85.0f;
     constexpr float RADAR_Y = 75.0f;
     constexpr float RADAR_RADIUS = 40.0f;
 }
 
-class GloryHud {
+class PrimeHud {
 public:
     static void RenderButtons();
     static void RenderFps(Label* label);
@@ -28,3 +28,7 @@ public:
     static bool m_bKeysStatus;
     static ImVec4 m_keysWindowRect;
 };
+
+// Hidden alias so old files still compile. Players never see this.
+namespace GloryHudLayout = PrimeHudLayout;
+using GloryHud = PrimeHud;
