@@ -136,7 +136,7 @@ public class DataDownloadActivity extends AppCompatActivity implements DataDownl
             pbDownload.setProgress(info.percent);
 
             tvProgressBytes.setText(formatBytes(info.bytesDownloaded) + " of " + formatBytes(info.totalBytes));
-            tvDownloadSpeed.setText(formatSpeed(info.speedBytesPerSec));
+            tvDownloadSpeed.setText(formatSpeed((long) info.speedBytesPerSec));
 
             if (info.etaSeconds > 0) {
                 tvDownloadEta.setText(formatDuration(info.etaSeconds) + " left");
