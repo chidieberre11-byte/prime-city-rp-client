@@ -22,8 +22,8 @@ public class Links {
     public static final int SERVER_PORT = 7777;
 
     // Supabase Auth - we go put real project URL and anon key later
-    public static final String SUPABASE_URL = "https://YOUR_PROJECT.supabase.co";
-    public static final String SUPABASE_ANON_KEY = "YOUR_ANON_KEY";
+    public static final String SUPABASE_URL = "https://kgcshnmamggrckjidnbz.supabase.co";
+    public static final String SUPABASE_ANON_KEY = "sb_publishable_YF3mclarKq20civ5Qj5EUQ_ROBqc0aP";
 
     @SerializedName("URL_CLIENT")
     private String URL_CLIENT;
