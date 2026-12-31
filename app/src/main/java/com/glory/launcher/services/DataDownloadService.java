@@ -24,7 +24,6 @@ import com.glory.launcher.activities.DataDownloadActivity;
 import com.glory.launcher.activities.MainActivity;
 import com.glory.launcher.network.ManifestManager;
 import com.glory.launcher.network.model.LauncherManifest;
-import com.glory.launcher.util.PersianUtils;
 
 import java.io.BufferedInputStream;
 import java.io.File;
@@ -258,7 +257,7 @@ public class DataDownloadService extends Service {
             StatFs statFs = new StatFs(gameDir.getAbsolutePath());
             long availableBytes = statFs.getAvailableBytes();
             if (totalZipBytes > 0 && availableBytes < neededBytes) {
-                dispatchError("Not enough storage space. At least " + PersianUtils.formatBytes(neededBytes) + " is needed.");
+                dispatchError("Not enough storage space. At least " + formatBytes(neededBytes) + " is needed.");
                 return;
             }
         } catch (Exception e) {
@@ -626,6 +625,16 @@ public class DataDownloadService extends Service {
         }
     }
 
+    private String formatBytes(long bytes) {
+        if (bytes < 1024) return bytes + " B";
+        double kb = bytes / 1024.0;
+        if (kb < 1024) return String.format(Locale.US, "%.1f KB", kb);
+        double mb = kb / 1024.0;
+        if (mb < 1024) return String.format(Locale.US, "%.1f MB", mb);
+        double gb = mb / 1024.0;
+        return String.format(Locale.US, "%.2f GB", gb);
+    }
+
     private long queryFileSize(String fileUrl) {
         HttpURLConnection conn = null;
         try {
@@ -652,7 +661,7 @@ public class DataDownloadService extends Service {
             while ((r = is.read(buf)) != -1) digest.update(buf, 0, r);
             byte[] hash = digest.digest();
             StringBuilder sb = new StringBuilder();
-            for (byte b : hash) sb.append(String.format(java.util.Locale.US, "%02x", b));
+            for (byte b : hash) sb.append(String.format(Locale.US, "%02x", b));
             return sb.toString().equalsIgnoreCase(expectedSha256.trim());
         } catch (Exception e) {
             Log.e(TAG, "SHA256 check failed", e);
