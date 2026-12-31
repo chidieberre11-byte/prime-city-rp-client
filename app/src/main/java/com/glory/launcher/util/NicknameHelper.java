@@ -125,7 +125,7 @@ public class NicknameHelper {
         layout.addView(title);
 
         TextView subtitle = new TextView(activity);
-        subtitle.setText("Enter your name in Name_Family format");
+        subtitle.setText("Enter your name in First_Surname format");
         subtitle.setTextSize(13);
         subtitle.setTextColor(Color.parseColor("#B3B0C8"));
         subtitle.setGravity(Gravity.CENTER);
@@ -134,7 +134,7 @@ public class NicknameHelper {
 
         EditText input = new EditText(activity);
         input.setText(getNickname(activity));
-        input.setHint("Example: John_Smith");
+        input.setHint("Example: Destiny_Chinaza");
         input.setHintTextColor(Color.parseColor("#7A7395"));
         input.setTextColor(Color.WHITE);
         input.setTextSize(15);
