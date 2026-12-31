@@ -1,4 +1,4 @@
-#include "GloryHud.h"
+#include "PrimeHud.h"
 #include "../game/ClassicHud.h"
 #include "../main.h"
 
@@ -1743,7 +1743,7 @@ void UI::renderKeys()
         ClassicHud::RenderButtons();
         s_keysWindowRect = ClassicHud::m_keysWindowRect;
     } else {
-        GloryHud::RenderButtons();
-        s_keysWindowRect = GloryHud::m_keysWindowRect;
+        PrimeHud::RenderButtons();
+        s_keysWindowRect = PrimeHud::m_keysWindowRect;
     }
 }
