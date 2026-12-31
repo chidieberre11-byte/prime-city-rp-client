@@ -1,4 +1,4 @@
-#include "../gui/GloryHud.h"
+#include "../gui/PrimeHud.h"
 #include "ClassicHud.h"
 #include <GLES2/gl2.h>
 
@@ -577,7 +577,7 @@ void Render2dStuff()
     if (IsClassicHudMode()) {
         ClassicHud::UpdateRadarWidget();
     } else {
-        GloryHud::UpdateRadarWidget();
+        PrimeHud::UpdateRadarWidget();
     }
 
     // Reset CEntryExitManager::ms_exitEnterState so CHud::DrawRadar and CRadar::DrawMap never get skipped
