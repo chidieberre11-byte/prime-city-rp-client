@@ -1,6 +1,5 @@
 package com.glory.launcher.activities;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
@@ -16,7 +15,8 @@ import com.glory.game.R;
 import com.glory.launcher.network.ManifestManager;
 import com.glory.launcher.network.model.LauncherManifest;
 import com.glory.launcher.services.DataDownloadService;
-import com.glory.launcher.util.PersianUtils;
+
+import java.util.Locale;
 
 public class DataDownloadActivity extends AppCompatActivity implements DataDownloadService.DownloadListener {
 
@@ -85,11 +85,11 @@ public class DataDownloadActivity extends AppCompatActivity implements DataDownl
         btnPauseResume.setOnClickListener(v -> {
             if (isPaused) {
                 isPaused = false;
-                btnPauseResume.setText("توقف");
+                btnPauseResume.setText("Pause");
                 DataDownloadService.resume(this);
             } else {
                 isPaused = true;
-                btnPauseResume.setText("ادامه");
+                btnPauseResume.setText("Resume");
                 DataDownloadService.pause(this);
             }
         });
@@ -132,16 +132,14 @@ public class DataDownloadActivity extends AppCompatActivity implements DataDownl
         runOnUiThread(() -> {
             updateSteps(info.step);
 
-            tvProgressPercent.setText(PersianUtils.toPersianDigits(info.percent) + "٪");
+            tvProgressPercent.setText(info.percent + "%");
             pbDownload.setProgress(info.percent);
 
-            String formattedDownloaded = PersianUtils.formatBytes(info.bytesDownloaded);
-            String formattedTotal = PersianUtils.formatBytes(info.totalBytes);
-            tvProgressBytes.setText(formattedDownloaded + " از " + formattedTotal);
+            tvProgressBytes.setText(formatBytes(info.bytesDownloaded) + " of " + formatBytes(info.totalBytes));
+            tvDownloadSpeed.setText(formatSpeed(info.speedBytesPerSec));
 
-            tvDownloadSpeed.setText(PersianUtils.formatSpeed(info.speedBytesPerSec));
             if (info.etaSeconds > 0) {
-                tvDownloadEta.setText(PersianUtils.formatDuration(info.etaSeconds) + " باقی‌مانده");
+                tvDownloadEta.setText(formatDuration(info.etaSeconds) + " left");
             } else {
                 tvDownloadEta.setText("--:--");
             }
@@ -152,10 +150,10 @@ public class DataDownloadActivity extends AppCompatActivity implements DataDownl
 
             if (info.step == DataDownloadService.DownloadStep.PAUSED) {
                 isPaused = true;
-                btnPauseResume.setText("ادامه");
+                btnPauseResume.setText("Resume");
             } else if (info.step == DataDownloadService.DownloadStep.DOWNLOADING) {
                 isPaused = false;
-                btnPauseResume.setText("توقف");
+                btnPauseResume.setText("Pause");
             }
         });
     }
@@ -168,11 +166,11 @@ public class DataDownloadActivity extends AppCompatActivity implements DataDownl
             setStepDone(step3Badge, step3Text);
             setStepDone(step4Badge, step4Text);
 
-            tvProgressPercent.setText(PersianUtils.toPersianDigits("100") + "٪");
+            tvProgressPercent.setText("100%");
             pbDownload.setProgress(100);
-            tvDownloadSpeed.setText("تکمیل شد");
-            tvDownloadEta.setText("۰:۰۰");
-            tvStatusMessage.setText("دیتای بازی با موفقیت نصب شد. آماده اجرای بازی!");
+            tvDownloadSpeed.setText("Completed");
+            tvDownloadEta.setText("0:00");
+            tvStatusMessage.setText("Game data installed successfully. Ready to play!");
             tvStatusMessage.setTextColor(0xFF2ECC71);
 
             layoutActions.setVisibility(View.GONE);
@@ -184,7 +182,7 @@ public class DataDownloadActivity extends AppCompatActivity implements DataDownl
     @Override
     public void onError(String message) {
         runOnUiThread(() -> {
-            tvStatusMessage.setText(message != null ? message : "خطایی در دانلود یا نصب دیتا رخ داد");
+            tvStatusMessage.setText(message != null ? message : "An error occurred while downloading or installing game data");
             tvStatusMessage.setTextColor(0xFFEF4444);
             layoutActions.setVisibility(View.GONE);
             btnRetry.setVisibility(View.VISIBLE);
@@ -201,28 +199,24 @@ public class DataDownloadActivity extends AppCompatActivity implements DataDownl
                 setStepPending(step3Badge, step3Text);
                 setStepPending(step4Badge, step4Text);
                 break;
-
             case VERIFYING:
                 setStepDone(step1Badge, step1Text);
                 setStepActive(step2Badge, step2Text);
                 setStepPending(step3Badge, step3Text);
                 setStepPending(step4Badge, step4Text);
                 break;
-
             case EXTRACTING:
                 setStepDone(step1Badge, step1Text);
                 setStepDone(step2Badge, step2Text);
                 setStepActive(step3Badge, step3Text);
                 setStepPending(step4Badge, step4Text);
                 break;
-
             case COMPLETED:
                 setStepDone(step1Badge, step1Text);
                 setStepDone(step2Badge, step2Text);
                 setStepDone(step3Badge, step3Text);
                 setStepDone(step4Badge, step4Text);
                 break;
-
             default:
                 break;
         }
@@ -246,9 +240,33 @@ public class DataDownloadActivity extends AppCompatActivity implements DataDownl
         text.setTextColor(0xFF7A6899);
     }
 
+    private String formatBytes(long bytes) {
+        if (bytes < 1024) return bytes + " B";
+        double kb = bytes / 1024.0;
+        if (kb < 1024) return String.format(Locale.US, "%.1f KB", kb);
+        double mb = kb / 1024.0;
+        if (mb < 1024) return String.format(Locale.US, "%.1f MB", mb);
+        double gb = mb / 1024.0;
+        return String.format(Locale.US, "%.2f GB", gb);
+    }
+
+    private String formatSpeed(long bytesPerSec) {
+        return formatBytes(bytesPerSec) + "/s";
+    }
+
+    private String formatDuration(long seconds) {
+        long mins = seconds / 60;
+        long secs = seconds % 60;
+        if (mins >= 60) {
+            long hours = mins / 60;
+            mins = mins % 60;
+            return String.format(Locale.US, "%d:%02d:%02d", hours, mins, secs);
+        }
+        return String.format(Locale.US, "%d:%02d", mins, secs);
+    }
+
     @Override
     public void onBackPressed() {
-        // Safe exit
         super.onBackPressed();
     }
 }
