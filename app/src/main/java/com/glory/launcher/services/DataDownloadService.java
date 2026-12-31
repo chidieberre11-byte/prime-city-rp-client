@@ -52,7 +52,7 @@ public class DataDownloadService extends Service {
 
     private static final String TAG = "DataDownloadService";
     private static final String TAG_EXTRACT = "DATA_EXTRACT";
-    private static final String CHANNEL_ID = "glory_data_sync_channel";
+    private static final String CHANNEL_ID = "primecity_data_sync_channel";
     private static final int NOTIFICATION_ID = 2026;
 
     public static final String ACTION_START = "com.glory.action.START_DOWNLOAD";
@@ -61,14 +61,7 @@ public class DataDownloadService extends Service {
     public static final String ACTION_CANCEL = "com.glory.action.CANCEL_DOWNLOAD";
 
     public enum DownloadStep {
-        IDLE,
-        CHECKING_SPACE,
-        DOWNLOADING,
-        VERIFYING,
-        EXTRACTING,
-        COMPLETED,
-        PAUSED,
-        ERROR
+        IDLE, CHECKING_SPACE, DOWNLOADING, VERIFYING, EXTRACTING, COMPLETED, PAUSED, ERROR
     }
 
     public static class ProgressInfo {
@@ -111,21 +104,15 @@ public class DataDownloadService extends Service {
     }
 
     public static void removeListener(DownloadListener listener) {
-        synchronized (lock) {
-            listeners.remove(listener);
-        }
+        synchronized (lock) { listeners.remove(listener); }
     }
 
     public static ProgressInfo getCurrentProgress() {
-        synchronized (lock) {
-            return currentProgress;
-        }
+        synchronized (lock) { return currentProgress; }
     }
 
     public static void setManifest(LauncherManifest manifest) {
-        synchronized (lock) {
-            activeManifest = manifest;
-        }
+        synchronized (lock) { activeManifest = manifest; }
     }
 
     public static void start(Context context, LauncherManifest manifest) {
@@ -167,17 +154,16 @@ public class DataDownloadService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent == null) return START_NOT_STICKY;
-
         String action = intent.getAction();
         if (ACTION_START.equals(action)) {
-            startForegroundNotification("در حال آماده‌سازی دانلود...", 0);
+            startForegroundNotification("Preparing download...", 0);
             isPaused = false;
             isCancelled = false;
             downloadExecutor.execute(this::runDownloadPipeline);
         } else if (ACTION_PAUSE.equals(action)) {
             isPaused = true;
             updateProgress(DownloadStep.PAUSED, currentProgress.bytesDownloaded, currentProgress.totalBytes,
-                    currentProgress.percent, 0, 0, "دانلود متوقف شد");
+                    currentProgress.percent, 0, 0, "Download paused");
         } else if (ACTION_RESUME.equals(action)) {
             if (isPaused) {
                 isPaused = false;
@@ -188,7 +174,6 @@ public class DataDownloadService extends Service {
             stopForeground(true);
             stopSelf();
         }
-
         return START_NOT_STICKY;
     }
 
@@ -203,33 +188,28 @@ public class DataDownloadService extends Service {
         }
 
         if (manifest == null || manifest.getData() == null) {
-            dispatchError("اطلاعات دیتای بازی در دسترس نیست");
+            dispatchError("Game data info is not available");
             return;
         }
 
         LauncherManifest.DataInfo dataInfo = manifest.getData();
         List<LauncherManifest.DataFile> files = dataInfo.getFiles();
         if (files == null || files.isEmpty()) {
-            dispatchError("فایل دانلودی در مانیفست تعریف نشده است");
+            dispatchError("No download file is defined in the manifest");
             return;
         }
 
         String gamePath = Config.GAME_PATH;
         if (gamePath == null || gamePath.isEmpty()) {
-            gamePath = "/storage/emulated/0/GloryMobile/";
+            gamePath = "/storage/emulated/0/PrimeCityRP/files/";
             Config.setGamePath(gamePath);
         }
         File gameDir = new File(gamePath);
-        if (!gameDir.exists()) {
-            gameDir.mkdirs();
-        }
+        if (!gameDir.exists()) gameDir.mkdirs();
 
-        File tmpDir = new File(gameDir, ".glory_tmp");
-        if (!tmpDir.exists()) {
-            tmpDir.mkdirs();
-        }
+        File tmpDir = new File(gameDir, ".prime_tmp");
+        if (!tmpDir.exists()) tmpDir.mkdirs();
 
-        // If extraction failure happened on attempt 1, and zip exists, jump straight to extraction
         if (extractionFailures == 1) {
             boolean allZipsPresent = true;
             for (LauncherManifest.DataFile df : files) {
@@ -245,7 +225,6 @@ public class DataDownloadService extends Service {
                 return;
             }
         } else if (extractionFailures >= 2) {
-            // Delete corrupt zip and re-download from scratch once
             Log.w(TAG_EXTRACT, "Retry attempt 2: Extraction failed twice, deleting cached zip and re-downloading.");
             for (LauncherManifest.DataFile df : files) {
                 File zipFile = new File(tmpDir, df.getName());
@@ -256,18 +235,14 @@ public class DataDownloadService extends Service {
             extractionFailures = 0;
         }
 
-        updateProgress(DownloadStep.CHECKING_SPACE, 0, 0, 0, 0, 0, "بررسی فضای ذخیره‌سازی...");
+        updateProgress(DownloadStep.CHECKING_SPACE, 0, 0, 0, 0, 0, "Checking storage space...");
 
         String baseUrl = dataInfo.getBaseUrl();
         if (baseUrl == null) baseUrl = "";
-        if (!baseUrl.isEmpty() && !baseUrl.endsWith("/")) {
-            baseUrl += "/";
-        }
+        if (!baseUrl.isEmpty() && !baseUrl.endsWith("/")) baseUrl += "/";
 
         long overallTotalBytes = 0;
         long overallBytesDownloaded = 0;
-
-        // Pre-query file headers if size == 0 to determine total size and space needed
         long totalZipBytes = 0;
         for (LauncherManifest.DataFile df : files) {
             long sz = df.getSize();
@@ -278,13 +253,12 @@ public class DataDownloadService extends Service {
             totalZipBytes += sz;
         }
 
-        // Free space needed = zip Content-Length + manifest.data.extractedSize + 100 MB
         long neededBytes = totalZipBytes + dataInfo.getExtractedSize() + (100 * 1024 * 1024L);
         try {
             StatFs statFs = new StatFs(gameDir.getAbsolutePath());
             long availableBytes = statFs.getAvailableBytes();
             if (totalZipBytes > 0 && availableBytes < neededBytes) {
-                dispatchError("فضای کافی در حافظه دستگاه موجود نیست. حداقل " + PersianUtils.formatBytes(neededBytes) + " فضا نیاز است.");
+                dispatchError("Not enough storage space. At least " + PersianUtils.formatBytes(neededBytes) + " is needed.");
                 return;
             }
         } catch (Exception e) {
@@ -391,7 +365,7 @@ public class DataDownloadService extends Service {
                                     if (percent > 100) percent = 100;
 
                                     updateProgress(DownloadStep.DOWNLOADING, overallBytesDownloaded, overallTotalBytes,
-                                            percent, speed, eta, "در حال دانلود دیتای بازی...");
+                                            percent, speed, eta, "Downloading game data...");
                                     lastUpdate = now;
                                     bytesSinceLastUpdate = 0;
                                 }
@@ -399,12 +373,11 @@ public class DataDownloadService extends Service {
                             out.flush();
                         }
 
-                        // Verify size only if size > 0
                         if (df.getSize() > 0 && partFile.length() != df.getSize()) {
                             retries++;
                             Log.w(TAG, "Size mismatch for " + df.getName() + ": expected " + df.getSize() + ", got " + partFile.length());
                             if (retries >= 3) {
-                                dispatchError("خطا در حجم فایل دانلود شده (" + df.getName() + ")");
+                                dispatchError("Downloaded file size error (" + df.getName() + ")");
                                 return;
                             }
                             Thread.sleep(1000 * retries);
@@ -416,29 +389,25 @@ public class DataDownloadService extends Service {
                         Log.e(TAG, "Download error on " + df.getName(), e);
                         retries++;
                         if (retries >= 3) {
-                            dispatchError("خطا در اتصال به سرور: " + e.getMessage());
+                            dispatchError("Server connection error: " + e.getMessage());
                             return;
                         }
-                        try {
-                            Thread.sleep(1000 * retries);
-                        } catch (InterruptedException ignored) {}
+                        try { Thread.sleep(1000 * retries); } catch (InterruptedException ignored) {}
                     } finally {
                         if (conn != null) conn.disconnect();
                     }
                 }
 
-                // Verify SHA-256 only if non-empty
                 if (df.getSha256() != null && !df.getSha256().trim().isEmpty()) {
                     updateProgress(DownloadStep.VERIFYING, overallBytesDownloaded, overallTotalBytes,
-                            100, 0, 0, "در حال بررسی سلامت فایل...");
+                            100, 0, 0, "Checking file...");
                     if (!verifySha256(partFile, df.getSha256())) {
                         partFile.delete();
-                        dispatchError("کد اعتبارسنجی فایل (SHA256) مطابقت ندارد");
+                        dispatchError("File SHA256 does not match");
                         return;
                     }
                 }
 
-                // Rename .part to final zip
                 if (completeFile.exists()) completeFile.delete();
                 partFile.renameTo(completeFile);
             }
@@ -449,28 +418,25 @@ public class DataDownloadService extends Service {
 
     private void performExtraction(File gameDir, File tmpDir, List<LauncherManifest.DataFile> files, LauncherManifest.DataInfo dataInfo) {
         updateProgress(DownloadStep.EXTRACTING, currentProgress.totalBytes, currentProgress.totalBytes,
-                100, 0, 0, "در حال استخراج و نصب فایل‌ها...");
+                100, 0, 0, "Extracting and installing files...");
 
         for (LauncherManifest.DataFile df : files) {
             if (isCancelled || isPaused) return;
-
             File zipFile = new File(tmpDir, df.getName());
             if (!zipFile.exists()) {
-                dispatchError("فایل فشرده دیتا یافت نشد: " + df.getName());
+                dispatchError("Game data zip not found: " + df.getName());
                 return;
             }
-
             try {
                 extractZipCompletely(zipFile, gameDir, dataInfo.getExtractedSize());
             } catch (Exception e) {
                 extractionFailures++;
                 Log.e(TAG_EXTRACT, "Extraction failed (attempt " + extractionFailures + "): " + e.getMessage(), e);
-                dispatchError("خطا در استخراج فایل‌های بازی: " + e.getMessage());
+                dispatchError("Error extracting game files: " + e.getMessage());
                 return;
             }
         }
 
-        // Only after ALL entries are extracted and verified: delete the zip(s) and .glory_tmp
         try {
             for (LauncherManifest.DataFile df : files) {
                 File f = new File(tmpDir, df.getName());
@@ -483,23 +449,20 @@ public class DataDownloadService extends Service {
 
         extractionFailures = 0;
 
-        // Run evaluateGameDataStatus() (expect COMPLETE; else show error with retry)
         MainActivity.GameDataStatus finalStatus = MainActivity.evaluateGameDataStatus(this);
         if (finalStatus != MainActivity.GameDataStatus.COMPLETE) {
-            dispatchError("برخی از پوشه‌های اصلی بازی پس از استخراج یافت نشدند (وضعیت: " + finalStatus + ")");
+            dispatchError("Some main game folders were not found after extraction (status: " + finalStatus + ")");
             return;
         }
 
         updateProgress(DownloadStep.COMPLETED, currentProgress.totalBytes, currentProgress.totalBytes,
-                100, 0, 0, "نصب دیتای بازی با موفقیت پایان یافت");
+                100, 0, 0, "Game data installed successfully");
 
         showCompletionNotification();
 
         mainHandler.post(() -> {
             synchronized (lock) {
-                for (DownloadListener l : new ArrayList<>(listeners)) {
-                    l.onComplete();
-                }
+                for (DownloadListener l : new ArrayList<>(listeners)) l.onComplete();
             }
         });
     }
@@ -511,8 +474,6 @@ public class DataDownloadService extends Service {
             int totalZipEntries = zf.size();
             int totalZipFileEntries = 0;
             long totalUncompressedBytesInZip = 0;
-
-            // Pre-scan: count file entries, sum uncompressed bytes, and detect wrapper folder rule
             Set<String> topLevelNames = new HashSet<>();
             Enumeration<? extends ZipEntry> enScan = zf.entries();
             while (enScan.hasMoreElements()) {
@@ -531,8 +492,6 @@ public class DataDownloadService extends Service {
                 }
             }
 
-            // Wrapper-folder rule: only if EVERY entry shares one single top-level folder
-            // AND none of the top-level names is anim, data, models, texdb, SAMP, CINFO.BIN or stream.ini, strip that wrapper folder.
             String wrapperPrefix = "";
             if (topLevelNames.size() == 1) {
                 String singleTop = topLevelNames.iterator().next();
@@ -545,15 +504,12 @@ public class DataDownloadService extends Service {
                 standardNames.add("samp");
                 standardNames.add("cinfo.bin");
                 standardNames.add("stream.ini");
+                standardNames.add("files");
 
                 if (!standardNames.contains(singleTopLower)) {
                     wrapperPrefix = singleTop + "/";
                     Log.i(TAG_EXTRACT, "Wrapper folder detected and stripped: " + singleTop);
-                } else {
-                    Log.i(TAG_EXTRACT, "No wrapper folder stripped (single top-level is standard: " + singleTop + ")");
                 }
-            } else {
-                Log.i(TAG_EXTRACT, "No wrapper folder stripped (multiple top-level items: " + topLevelNames.size() + ")");
             }
 
             String targetCanonical = targetDir.getCanonicalPath();
@@ -562,7 +518,6 @@ public class DataDownloadService extends Service {
             boolean foundSettingsIni = false;
             String settingsIniPath = "";
             long settingsIniSize = 0;
-
             long totalTargetBytes = totalUncompressedBytesInZip > 0 ? totalUncompressedBytesInZip : expectedExtractedSize;
 
             Enumeration<? extends ZipEntry> enExtract = zf.entries();
@@ -570,27 +525,19 @@ public class DataDownloadService extends Service {
 
             while (enExtract.hasMoreElements()) {
                 if (isCancelled || isPaused) return;
-
                 ZipEntry entry = enExtract.nextElement();
                 String rawName = entry.getName().replace('\\', '/');
                 while (rawName.startsWith("/")) rawName = rawName.substring(1);
 
                 if (wrapperPrefix.length() > 0) {
-                    if (rawName.equals(wrapperPrefix) || rawName.equals(wrapperPrefix.substring(0, wrapperPrefix.length() - 1))) {
-                        // Skip the wrapper folder entry itself
-                        continue;
-                    }
-                    if (rawName.startsWith(wrapperPrefix)) {
-                        rawName = rawName.substring(wrapperPrefix.length());
-                    }
+                    if (rawName.equals(wrapperPrefix) || rawName.equals(wrapperPrefix.substring(0, wrapperPrefix.length() - 1))) continue;
+                    if (rawName.startsWith(wrapperPrefix)) rawName = rawName.substring(wrapperPrefix.length());
                 }
 
                 if (rawName.isEmpty()) continue;
 
                 File targetFile = new File(targetDir, rawName);
                 String destCanonical = targetFile.getCanonicalPath();
-
-                // Zip-slip protection: reject any entry whose resolved path leaves the target directory
                 if (!destCanonical.startsWith(targetCanonical + File.separator) && !destCanonical.equals(targetCanonical)) {
                     throw new SecurityException("Zip slip detected in entry: " + entry.getName());
                 }
@@ -599,12 +546,9 @@ public class DataDownloadService extends Service {
                     targetFile.mkdirs();
                 } else {
                     File parent = targetFile.getParentFile();
-                    if (parent != null && !parent.exists()) {
-                        parent.mkdirs();
-                    }
+                    if (parent != null && !parent.exists()) parent.mkdirs();
 
-                    // Write each file to a temporary name in the same folder (.glory_new)
-                    File tmpNewFile = new File(parent, targetFile.getName() + ".glory_new");
+                    File tmpNewFile = new File(parent, targetFile.getName() + ".prime_new");
                     if (tmpNewFile.exists()) tmpNewFile.delete();
 
                     CRC32 crc32 = new CRC32();
@@ -612,7 +556,6 @@ public class DataDownloadService extends Service {
 
                     try (InputStream is = zf.getInputStream(entry);
                          OutputStream os = new FileOutputStream(tmpNewFile)) {
-
                         int read;
                         while ((read = is.read(buffer)) != -1) {
                             if (isCancelled || isPaused) {
@@ -623,52 +566,41 @@ public class DataDownloadService extends Service {
                             crc32.update(buffer, 0, read);
                             bytesWritten += read;
                             totalBytesExtracted += read;
-
                             if (totalTargetBytes > 0) {
                                 int percent = (int) ((totalBytesExtracted * 100) / totalTargetBytes);
                                 if (percent > 100) percent = 100;
                                 updateProgress(DownloadStep.EXTRACTING, totalBytesExtracted, totalTargetBytes,
-                                        percent, 0, 0, "در حال استخراج: " + rawName);
+                                        percent, 0, 0, "Extracting: " + rawName);
                             }
                         }
                         os.flush();
                     }
 
-                    // Integrity check: compare size
                     long expectedSize = entry.getSize();
                     if (expectedSize >= 0 && bytesWritten != expectedSize) {
                         tmpNewFile.delete();
                         throw new IOException("Size mismatch for " + entry.getName() + ": expected " + expectedSize + ", wrote " + bytesWritten);
                     }
 
-                    // Integrity check: compare CRC32
                     long expectedCrc = entry.getCrc();
                     if (expectedCrc != -1 && crc32.getValue() != expectedCrc) {
                         tmpNewFile.delete();
-                        throw new IOException("CRC32 mismatch for " + entry.getName() + ": expected " + expectedCrc + ", got " + crc32.getValue());
+                        throw new IOException("CRC32 mismatch for " + entry.getName());
                     }
 
-                    // Overwrite final destination file
-                    if (targetFile.exists()) {
-                        targetFile.delete();
-                    }
+                    if (targetFile.exists()) targetFile.delete();
                     if (!tmpNewFile.renameTo(targetFile)) {
-                        // Fallback copy + delete if atomic rename fails
                         try (InputStream in = new FileInputStream(tmpNewFile);
                              OutputStream out = new FileOutputStream(targetFile)) {
                             int r;
-                            while ((r = in.read(buffer)) != -1) {
-                                out.write(buffer, 0, r);
-                            }
+                            while ((r = in.read(buffer)) != -1) out.write(buffer, 0, r);
                             out.flush();
                         }
                         tmpNewFile.delete();
                     }
 
                     extractedFilesCount++;
-
-                    // Check settings.ini
-                    if (rawName.equalsIgnoreCase("SAMP/settings.ini") || rawName.equalsIgnoreCase("SAMP\\settings.ini")) {
+                    if (rawName.equalsIgnoreCase("SAMP/settings.ini")) {
                         foundSettingsIni = true;
                         settingsIniPath = targetFile.getAbsolutePath();
                         settingsIniSize = bytesWritten;
@@ -676,26 +608,20 @@ public class DataDownloadService extends Service {
                 }
             }
 
-            // Assert that the number of extracted file entries equals the number of file entries in the zip
             if (extractedFilesCount != totalZipFileEntries) {
                 throw new IOException("Extracted file count mismatch: expected " + totalZipFileEntries + ", extracted " + extractedFilesCount);
             }
 
-            // Log with tag DATA_EXTRACT
-            Log.i(TAG_EXTRACT, "Extraction completed successfully: total entries=" + totalZipEntries +
-                    ", files extracted=" + extractedFilesCount + ", total bytes=" + totalBytesExtracted);
-
+            Log.i(TAG_EXTRACT, "Extraction completed: entries=" + totalZipEntries +
+                    ", files=" + extractedFilesCount + ", bytes=" + totalBytesExtracted);
             if (foundSettingsIni) {
                 Log.i(TAG_EXTRACT, "settings.ini extracted: " + settingsIniPath + " " + settingsIniSize);
             } else {
                 Log.w(TAG_EXTRACT, "WARNING: Zip has no SAMP/settings.ini!");
             }
-
         } finally {
             if (zf != null) {
-                try {
-                    zf.close();
-                } catch (Exception ignored) {}
+                try { zf.close(); } catch (Exception ignored) {}
             }
         }
     }
@@ -710,9 +636,7 @@ public class DataDownloadService extends Service {
             conn.setReadTimeout(6000);
             conn.setRequestProperty("User-Agent", ManifestManager.getUserAgent());
             int code = conn.getResponseCode();
-            if (code == HttpURLConnection.HTTP_OK) {
-                return conn.getContentLength();
-            }
+            if (code == HttpURLConnection.HTTP_OK) return conn.getContentLength();
         } catch (Exception ignored) {
         } finally {
             if (conn != null) conn.disconnect();
@@ -725,14 +649,10 @@ public class DataDownloadService extends Service {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] buf = new byte[64 * 1024];
             int r;
-            while ((r = is.read(buf)) != -1) {
-                digest.update(buf, 0, r);
-            }
+            while ((r = is.read(buf)) != -1) digest.update(buf, 0, r);
             byte[] hash = digest.digest();
             StringBuilder sb = new StringBuilder();
-            for (byte b : hash) {
-                sb.append(String.format(java.util.Locale.US, "%02x", b));
-            }
+            for (byte b : hash) sb.append(String.format(java.util.Locale.US, "%02x", b));
             return sb.toString().equalsIgnoreCase(expectedSha256.trim());
         } catch (Exception e) {
             Log.e(TAG, "SHA256 check failed", e);
@@ -751,14 +671,10 @@ public class DataDownloadService extends Service {
             currentProgress.etaSeconds = eta;
             currentProgress.statusText = text;
         }
-
         updateNotification(text, percent);
-
         mainHandler.post(() -> {
             synchronized (lock) {
-                for (DownloadListener l : new ArrayList<>(listeners)) {
-                    l.onProgress(currentProgress);
-                }
+                for (DownloadListener l : new ArrayList<>(listeners)) l.onProgress(currentProgress);
             }
         });
     }
@@ -769,14 +685,10 @@ public class DataDownloadService extends Service {
             currentProgress.errorMessage = errorMessage;
             currentProgress.statusText = errorMessage;
         }
-
-        updateNotification("خطا: " + errorMessage, 0);
-
+        updateNotification("Error: " + errorMessage, 0);
         mainHandler.post(() -> {
             synchronized (lock) {
-                for (DownloadListener l : new ArrayList<>(listeners)) {
-                    l.onError(errorMessage);
-                }
+                for (DownloadListener l : new ArrayList<>(listeners)) l.onError(errorMessage);
             }
         });
     }
@@ -784,14 +696,9 @@ public class DataDownloadService extends Service {
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
-                    CHANNEL_ID,
-                    "دانلود دیتای بازی",
-                    NotificationManager.IMPORTANCE_LOW
-            );
-            channel.setDescription("اعلان پیشرفت دانلود و نصب دیتای بازی");
-            if (notificationManager != null) {
-                notificationManager.createNotificationChannel(channel);
-            }
+                    CHANNEL_ID, "Game data download", NotificationManager.IMPORTANCE_LOW);
+            channel.setDescription("Game data download and install progress");
+            if (notificationManager != null) notificationManager.createNotificationChannel(channel);
         }
     }
 
@@ -815,15 +722,13 @@ public class DataDownloadService extends Service {
             Intent intent = new Intent(this, DataDownloadActivity.class);
             PendingIntent pi = PendingIntent.getActivity(this, 0, intent,
                     Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
-
             Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
-                    .setContentTitle("دیتای بازی GloryRP")
-                    .setContentText("نصب دیتای بازی با موفقیت به پایان رسید.")
+                    .setContentTitle("Prime City RP game data")
+                    .setContentText("Game data installed successfully.")
                     .setSmallIcon(R.drawable.ic_baseline_notifications_24)
                     .setAutoCancel(true)
                     .setContentIntent(pi)
                     .build();
-
             notificationManager.notify(NOTIFICATION_ID, notification);
         }
     }
@@ -832,9 +737,8 @@ public class DataDownloadService extends Service {
         Intent intent = new Intent(this, DataDownloadActivity.class);
         PendingIntent pi = PendingIntent.getActivity(this, 0, intent,
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
-
         return new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("دانلود دیتای بازی GloryRP")
+                .setContentTitle("Downloading Prime City RP game data")
                 .setContentText(text)
                 .setSmallIcon(R.drawable.ic_baseline_notifications_24)
                 .setProgress(100, progress, progress == 0)
@@ -845,9 +749,7 @@ public class DataDownloadService extends Service {
 
     @Nullable
     @Override
-    public IBinder onBind(Intent intent) {
-        return null;
-    }
+    public IBinder onBind(Intent intent) { return null; }
 
     @Override
     public void onDestroy() {
