@@ -314,7 +314,7 @@ public class Utils extends AppCompatActivity {
                 String iniContent = "[client]\n"
                         + "name=" + nick + "\n"
                         + "server=0\n"
-                        + "host=play.glory-rp.ir\n"
+                        + "host=127.0.0.1\n"
                         + "port=7777\n"
                         + "version=0.3.7\n"
                         + "password=\n"
