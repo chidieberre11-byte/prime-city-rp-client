@@ -6,12 +6,12 @@ import com.google.gson.annotations.SerializedName;
 public class Links {
 
     // Global Project URLs & Config
-    public static final String MANIFEST_URL = "https://glory-rp.ir/launcher/manifest.json";
+    public static final String MANIFEST_URL = "https://primecity.chidieberre11.workers.dev/launcher/manifest.json";
     public static final String TELEGRAM_CHANNEL = "https://primecity.chidieberre11.workers.dev";
     public static final String TELEGRAM_GROUP = "https://primecity.chidieberre11.workers.dev";
     public static final String TELEGRAM_SUPPORT = "https://primecity.chidieberre11.workers.dev";
     public static final String TELEGRAM_TUTORIAL = "https://primecity.chidieberre11.workers.dev";
-    public static final String TELEGRAM_SHOP = "https://t.me/GloryRolePlay";
+    public static final String TELEGRAM_SHOP = "https://primecity.chidieberre11.workers.dev";
     public static final String APARAT = "https://primecity.chidieberre11.workers.dev";
     public static final String DISCORD = "https://discord.gg/UXfdpv5dE";
     public static final String IG = "https://primecity.chidieberre11.workers.dev";
@@ -20,6 +20,10 @@ public class Links {
     public static final String FORUM = "https://primecity.chidieberre11.workers.dev";
     public static final String SERVER_IP = "127.0.0.1";
     public static final int SERVER_PORT = 7777;
+
+    // Supabase Auth - we go put real project URL and anon key later
+    public static final String SUPABASE_URL = "https://YOUR_PROJECT.supabase.co";
+    public static final String SUPABASE_ANON_KEY = "YOUR_ANON_KEY";
 
     @SerializedName("URL_CLIENT")
     private String URL_CLIENT;
