@@ -1112,7 +1112,7 @@ void AND_TouchEvent_hook(int type, int num, int posX, int posY)
         if (IsClassicHudMode()) {
             bInsideRadar = ClassicHud::IsRadarTouch((float)posX, (float)posY);
         } else {
-            bInsideRadar = GloryHud::IsRadarTouch((float)posX, (float)posY);
+            PrimeHud::IsRadarTouch((float)posX, (float)posY);
         }
 
         if (type == 2) // TOUCH_PUSH
