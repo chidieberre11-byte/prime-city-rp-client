@@ -45,8 +45,6 @@ public class Utils extends AppCompatActivity {
     public static Integer INSTALL_TYPE_UPDATE_GAMEFILES = 3;
     public static Integer INSTALL_TYPE_GRAPHICS = 4;
 
-    // 1 - reinstall the game (only files)
-    // 2 - graph (gta_sa.set)
     public static void handleServerPlay(
             Context context,
             Activity activity,
@@ -110,9 +108,7 @@ public class Utils extends AppCompatActivity {
         }
     }
 
-
     static void updateGameSettings(Wini ini, int fps, boolean counter, boolean voice) {
-        // The native INI reader combines keys case-insensitively. Remove previous spellings first.
         for (String section : ini.keySet()) {
             if (!"gui".equalsIgnoreCase(section)) continue;
             for (String key : new java.util.ArrayList<>(ini.get(section).keySet())) {
@@ -170,6 +166,7 @@ public class Utils extends AppCompatActivity {
             Log.e("LOG", e.toString());
         }
     }
+
     public static void writeLog(Context context, char type, String message) {
         File logFile = new File(context.getExternalFilesDir((String) null).getPath() + "/logs.txt");
         try {
@@ -204,21 +201,20 @@ public class Utils extends AppCompatActivity {
             Log.e("LOG", e.toString());
         }
     }
+
     public static String convertStreamToString(InputStream is) {
         Scanner s = new Scanner(is).useDelimiter("\\A");
         return s.hasNext() ? s.next().replace(",", ",\n") : "";
     }
+
     public static String formatFileSize(long size) {
         String hrSize = null;
-
         double b = size;
         double k = size/1024.0;
         double m = ((size/1024.0)/1024.0);
         double g = (((size/1024.0)/1024.0)/1024.0);
         double t = ((((size/1024.0)/1024.0)/1024.0)/1024.0);
-
         DecimalFormat dec = new DecimalFormat("0.00", java.text.DecimalFormatSymbols.getInstance(java.util.Locale.US));
-
         if ( t>1 ) {
             hrSize = dec.format(t).concat(" TB");
         } else if ( g>1 ) {
@@ -232,11 +228,12 @@ public class Utils extends AppCompatActivity {
         }
         return hrSize;
     }
-    public static void showMessage(String _s, Context context) {
-        Toasty.info(context, _s, Toast.LENGTH_LONG).show(); }
 
-    public static boolean isInternetConnected(Context context)
-    {
+    public static void showMessage(String _s, Context context) {
+        Toasty.info(context, _s, Toast.LENGTH_LONG).show();
+    }
+
+    public static boolean isInternetConnected(Context context) {
         ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkInfo netInfo = cm.getActiveNetworkInfo();
         if (netInfo != null && netInfo.isConnectedOrConnecting()) { return true; }
@@ -263,28 +260,26 @@ public class Utils extends AppCompatActivity {
     }
 
     public static boolean isGameInstalled() {
-        // 1. Check current configured path
         if (checkGameInPath(Config.GAME_PATH)) {
             prepareSampDir(Config.GAME_PATH);
             return true;
         }
 
-        // 2. Check candidate directories
         String extRoot = "";
         try {
             extRoot = android.os.Environment.getExternalStorageDirectory().getAbsolutePath();
         } catch (Exception ignored) {}
 
         String[] candidates = new String[] {
-            "/storage/emulated/0/GloryMobile/files/",
-            "/storage/emulated/0/GloryMobile/",
+            "/storage/emulated/0/PrimeCityRP/files/",
+            "/storage/emulated/0/PrimeCityRP/",
             "/storage/emulated/0/GTA/files/",
             "/storage/emulated/0/GTA/",
-            extRoot.isEmpty() ? "" : extRoot + "/GTA/files/",
-            extRoot.isEmpty() ? "" : extRoot + "/GTA/",
-            "/sdcard/GTA/files/",
-            "/sdcard/GTA/",
-            extRoot.isEmpty() ? "" : extRoot + "/Android/data/com.gloryrp.app/files/", extRoot + "/Android/data/com.glory.game/files/"
+            extRoot.isEmpty() ? "" : extRoot + "/PrimeCityRP/files/",
+            extRoot.isEmpty() ? "" : extRoot + "/PrimeCityRP/",
+            "/sdcard/PrimeCityRP/files/",
+            "/sdcard/PrimeCityRP/",
+            extRoot.isEmpty() ? "" : extRoot + "/Android/data/com.primecityrp.launcher/files/"
         };
 
         for (String candidate : candidates) {
@@ -352,25 +347,24 @@ public class Utils extends AppCompatActivity {
     public static String getDiagnosisInfo(Context context) {
         StringBuilder sb = new StringBuilder();
         boolean perm = hasStoragePermission(context);
-        sb.append("دسترسی حافظه (Storage Permission): ").append(perm ? "تایید شده (OK)" : "رد شده (DENIED!)").append("\n\n");
-
-        sb.append("بررسی پوشه‌ها:\n");
+        sb.append("Storage Permission: ").append(perm ? "OK" : "DENIED!").append("\n\n");
+        sb.append("Checking folders:\n");
         String[] checks = new String[] {
-            "/storage/emulated/0/GloryMobile/",
-            "/storage/emulated/0/GloryMobile/files/",
+            "/storage/emulated/0/PrimeCityRP/",
+            "/storage/emulated/0/PrimeCityRP/files/",
             "/storage/emulated/0/GTA/",
             "/storage/emulated/0/GTA/files/"
         };
         for (String p : checks) {
             File f = new File(p);
-            sb.append("• ").append(p).append(" -> ");
+            sb.append("- ").append(p).append(" -> ");
             if (!f.exists()) {
-                sb.append("وجود ندارد (not found)\n");
+                sb.append("not found\n");
             } else {
-                sb.append("پوشه هست. محتویات: ");
+                sb.append("folder found. Contents: ");
                 String[] list = f.list();
                 if (list == null) {
-                    sb.append("عدم دسترسی به خواندن!\n");
+                    sb.append("cannot read!\n");
                 } else {
                     sb.append(java.util.Arrays.toString(list)).append("\n");
                 }
@@ -379,8 +373,7 @@ public class Utils extends AppCompatActivity {
         return sb.toString();
     }
 
-    public static void writeLog(Exception e)
-    {
+    public static void writeLog(Exception e) {
         StringWriter sw = new StringWriter();
         PrintWriter pw = new PrintWriter(sw);
         e.printStackTrace(pw);
@@ -388,8 +381,7 @@ public class Utils extends AppCompatActivity {
         writeFile(APP_PATH+"/log.txt", text);
     }
 
-    public static void writeFile(String path, String str)
-    {
+    public static void writeFile(String path, String str) {
         File file = new File(path);
         try { if (!file.exists()) file.createNewFile(); } catch (IOException e) { e.printStackTrace(); }
         FileWriter fileWriter = null;
@@ -397,8 +389,10 @@ public class Utils extends AppCompatActivity {
             fileWriter = new FileWriter(new File(path), false);
             fileWriter.write(str);
             fileWriter.flush();
-        } catch (IOException e) { e.printStackTrace(); } finally { try { if (fileWriter != null) fileWriter.close(); } catch (IOException e) { e.printStackTrace(); }}
+        } catch (IOException e) { e.printStackTrace(); }
+        finally {
+            try { if (fileWriter != null) fileWriter.close(); }
+            catch (IOException e) { e.printStackTrace(); }
+        }
     }
 }
-
-
